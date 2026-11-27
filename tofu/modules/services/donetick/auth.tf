@@ -20,11 +20,14 @@ resource "zitadel_application_oidc" "this" {
   project_id = zitadel_project.this.id
   name       = "donetick"
 
-  redirect_uris             = ["https://${local.host}/auth/oauth2"]
-  post_logout_redirect_uris = ["https://${local.host}"]
+  redirect_uris = concat(
+    [for h in local.hosts : "https://${h}/auth/oauth2"],
+    ["donetick://auth/oauth2"],
+  )
+  post_logout_redirect_uris = [for h in local.hosts : "https://${h}"]
   response_types            = ["OIDC_RESPONSE_TYPE_CODE"]
   grant_types               = ["OIDC_GRANT_TYPE_AUTHORIZATION_CODE"]
 
-  app_type         = "OIDC_APP_TYPE_WEB"
-  auth_method_type = "OIDC_AUTH_METHOD_TYPE_BASIC"
+  app_type         = "OIDC_APP_TYPE_NATIVE"
+  auth_method_type = "OIDC_AUTH_METHOD_TYPE_NONE"
 }

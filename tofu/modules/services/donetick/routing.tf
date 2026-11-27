@@ -3,7 +3,7 @@ output "traefik" {
     network = docker_network.traefik.name
     routers = {
       tasks = {
-        rule    = "Host(`${local.host}`)"
+        rule    = join(" || ", [for h in local.hosts : "Host(`${h}`)"])
         service = "donetick"
       }
     }
