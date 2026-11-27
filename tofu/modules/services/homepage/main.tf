@@ -48,7 +48,6 @@ resource "docker_container" "this" {
   }
 }
 
-# Shared with traefik and nothing else.
 resource "docker_network" "traefik" {
   name       = "traefik-homepage"
   driver     = "bridge"

@@ -2,33 +2,26 @@
     - Zitadel:
         href: 'https://auth.wvl.app'
         icon: /icons/zitadel-light.svg
-        description: Identity provider
     - Status:
         href: 'https://status.wvl.app'
         icon: /icons/gatus.svg
-        description: gatus -- uptime and backup heartbeats
     - Ntfy:
         href: 'https://ntfy.wvl.app'
         icon: /icons/ntfy.svg
-        description: Push notifications -- gatus alerts to the phone
     - Traefik:
         href: 'https://wvl.app'
         icon: /icons/traefik.svg
-        description: Reverse proxy
     - Database:
         href: 'postgresql://100.104.241.49:5432/'
         icon: /icons/postgresql.svg
-        description: zitadel, and this layer's tofu state
 
 - Mindy:
     - Photos:
         href: 'https://photos.wvl.app'
         icon: /icons/immich.svg
-        description: immich
     - Music:
         href: 'https://music.wvl.app'
         icon: /icons/feishin.svg
-        description: Feishin, on top of Navidrome on samson
     - Drive:
         href: 'https://drive.wvl.app'
         icon: /icons/filebrowser-quantum.svg
@@ -38,28 +31,22 @@
     - Keuken:
         href: 'https://keuken.wvl.app'
         icon: /icons/kitchenowl.svg
-        description: KitchenOwl
     - Tasks:
         href: 'https://tasks.wvl.app'
         icon: /icons/donetick.svg
-        description: Donetick -- recurring tasks, reminders through ntfy
     - Score:
         href: 'https://score.wvl.app'
-        description: Moved here from bumba on 2026-09-17
     - Partituren:
         href: 'https://partituren.wvl.app'
-        description: Same backend as Score, second hostname
     - ItTools:
         href: 'https://it-tools.wvl.app'
         icon: /icons/it-tools-light.svg
     - Backrest:
         href: 'http://100.127.106.121:9898/'
         icon: /icons/backrest.svg
-        description: Backups -- rafiki (photos, documents, recipes) to snow-white and samson
     - Database:
         href: 'postgresql://100.127.106.121:5432/'
         icon: /icons/postgresql.svg
-        description: memos, kitchenowl, score
     - Traefik:
         href: 'https://traefik.wvl.app'
         icon: /icons/traefik.svg
@@ -71,19 +58,15 @@
     - Navidrome:
         href: 'https://music.wvl.app/app/'
         icon: /icons/navidrome.svg
-        description: Music server, behind Feishin
     - AdGuard:
         href: 'http://100.71.248.106:3000/'
         icon: /icons/adguard-home.svg
-        description: Second DNS server, ad blocking
     - Databasus:
         href: 'http://100.71.248.106:4005/'
         icon: /icons/databasus.svg
-        description: Database dumps
     - Backrest:
         href: 'http://100.71.248.106:9898/'
         icon: /icons/backrest.svg
-        description: Backups -- plex, navidrome, dumps, audio archive to snow-white
 
 - Plop:
     - HomeAssistant:
@@ -92,16 +75,12 @@
     - AdGuard:
         href: 'http://100.117.36.52:3000/'
         icon: /icons/adguard-home.svg
-        description: DNS server, ad blocking
     - Forgejo:
         href: 'http://100.117.36.52:3001/'
         icon: /icons/forgejo.svg
-        description: Mirrors of GitHub repos
     - Arcane:
         href: 'http://100.117.36.52:3552/'
         icon: /icons/arcane.svg
-        description: Compose stacks for testing
     - Backrest:
         href: 'http://100.117.36.52:9898/'
         icon: /icons/backrest.svg
-        description: Backups -- home assistant, adguard, forgejo to snow-white and samson
