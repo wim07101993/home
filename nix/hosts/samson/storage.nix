@@ -84,13 +84,28 @@ in
 
   environment.systemPackages = [ pkgs.mbuffer pkgs.smartmontools ];
 
+  # smartd warns once per problem per start and never retries. Mail went
+  # through tofu's smtp-relay container, which is not up yet when smartd
+  # starts, so those warnings were lost while smartd logged them as sent.
+  # ntfy runs on bumba instead, and curl retries until the network is up.
+  # The token is not in the repo: see bumba.tf's samson_ntfy_token output.
   services.smartd = {
     enable = true;
     autodetect = true;
-    notifications.mail = {
-      enable = true;
-      sender = "samson@mail.wvl.app";
-      recipient = "wim@wvl.app";
-    };
+    notifications.mail.enable = false;
+    notifications.wall.enable = false;
+    defaults.monitored = "-a -m <nomailer> -M exec ${pkgs.writeShellScript "smartd-ntfy" ''
+      set -eu
+      token=$(< /etc/ntfy/token)
+      ${pkgs.curl}/bin/curl --silent --show-error --fail \
+        --retry 10 --retry-delay 30 --retry-all-errors --max-time 20 \
+        --header @<(printf 'Authorization: Bearer %s\n' "$token") \
+        --header "Title: $SMARTD_SUBJECT" \
+        --header "Priority: high" \
+        --header "Tags: warning" \
+        --data-binary "$SMARTD_DEVICESTRING: $SMARTD_MESSAGE" \
+        --output /dev/null \
+        https://ntfy.wvl.app/alerts
+    ''}";
   };
 }
