@@ -89,12 +89,19 @@ in
   # starts, so those warnings were lost while smartd logged them as sent.
   # ntfy runs on bumba instead, and curl retries until the network is up.
   # The token is not in the repo: see bumba.tf's samson_ntfy_token output.
+  #
+  # 184 (End-to-End_Error) fails on its first error and its count never
+  # resets: sda's 55, all from one burst around September 2026, would warn on
+  # every start. So its failed state is ignored, and a rise in its raw count
+  # warns instead, as does one in 199 (UDMA_CRC_Error_Count, the cable).
+  # Without -M daily, smartd warns about each kind of problem only once per
+  # run, so a second rise would go unreported until it restarts.
   services.smartd = {
     enable = true;
     autodetect = true;
     notifications.mail.enable = false;
     notifications.wall.enable = false;
-    defaults.monitored = "-a -m <nomailer> -M exec ${pkgs.writeShellScript "smartd-ntfy" ''
+    defaults.monitored = "-a -i 184 -R 184! -R 199! -M daily -m <nomailer> -M exec ${pkgs.writeShellScript "smartd-ntfy" ''
       set -eu
       token=$(< /etc/ntfy/token)
       ${pkgs.curl}/bin/curl --silent --show-error --fail \
