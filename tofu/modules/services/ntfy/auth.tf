@@ -25,3 +25,14 @@ resource "random_password" "donetick_token" {
   special = false
   upper   = false
 }
+
+resource "random_password" "samson" {
+  length  = 32
+  special = false
+}
+
+resource "random_password" "samson_token" {
+  length  = 29
+  special = false
+  upper   = false
+}

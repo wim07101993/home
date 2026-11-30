@@ -11,6 +11,11 @@ output "gatus" {
   }
 }
 
+output "samson_token" {
+  value     = "tk_${random_password.samson_token.result}"
+  sensitive = true
+}
+
 output "gatus_token" {
   value     = "tk_${random_password.gatus_token.result}"
   sensitive = true

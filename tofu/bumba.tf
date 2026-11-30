@@ -185,6 +185,12 @@ output "donetick_webhook_url" {
   sensitive   = true
 }
 
+output "samson_ntfy_token" {
+  description = "samson's publisher token for ntfy's alerts topic, read by its smartd. Not in the repo: `tofu output -raw samson_ntfy_token | ssh wim@100.71.248.106 'sudo install -D -m 0600 /dev/stdin /etc/ntfy/token'`."
+  value       = module.ntfy.samson_token
+  sensitive   = true
+}
+
 output "traefik_bumba_password" {
   value     = module.reverse_proxy_bumba.dashboard_password
   sensitive = true

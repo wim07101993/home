@@ -29,14 +29,17 @@ resource "docker_container" "this" {
       "wim:${random_password.wim.bcrypt_hash}:admin",
       "gatus:${random_password.gatus.bcrypt_hash}:user",
       "donetick:${random_password.donetick.bcrypt_hash}:user",
+      "samson:${random_password.samson.bcrypt_hash}:user",
     ])}",
     "NTFY_AUTH_ACCESS=${join(",", [
       "gatus:${local.topic}:wo",
       "donetick:${local.tasks_topic}:wo",
+      "samson:${local.topic}:wo",
     ])}",
     "NTFY_AUTH_TOKENS=${join(",", [
       "gatus:tk_${random_password.gatus_token.result}:gatus",
       "donetick:tk_${random_password.donetick_token.result}:donetick",
+      "samson:tk_${random_password.samson_token.result}:samson",
     ])}",
     "NTFY_UPSTREAM_BASE_URL=https://ntfy.sh",
   ]
