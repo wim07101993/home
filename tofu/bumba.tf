@@ -151,7 +151,6 @@ output "zitadel_apps" {
       "status/gatus"               = module.gatus.zitadel_app
       "photos/immich"              = module.immich.zitadel_app
       "drive/drive"                = module.file_browser.zitadel_app
-      "portal/home portal (dev)"   = module.portal.zitadel_app_dev
       "docker/arcane"              = module.arcane.zitadel_app
       "tasks/donetick"             = module.donetick.zitadel_app
     },
@@ -167,7 +166,6 @@ output "zitadel_project_ids" {
     "photos" = module.immich.zitadel_project_id
     "drive"  = module.file_browser.zitadel_project_id
     "Score"  = module.score.zitadel_project_id
-    "portal" = module.portal.zitadel_project_id
     "docker" = module.arcane.zitadel_project_id
     "tasks"  = module.donetick.zitadel_project_id
   }
