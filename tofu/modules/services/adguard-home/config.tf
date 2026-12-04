@@ -21,9 +21,7 @@ resource "adguard_config" "this" {
 
   blocked_services = ["kik", "mail_ru", "ok", "tiktok", "zhihu"]
 
-  lifecycle {
-    replace_triggered_by = [docker_container.this]
-  }
+  depends_on = [docker_container.this]
 }
 
 resource "adguard_rewrite" "this" {
@@ -32,16 +30,12 @@ resource "adguard_rewrite" "this" {
   domain = each.key
   answer = each.value
 
-  lifecycle {
-    replace_triggered_by = [docker_container.this]
-  }
+  depends_on = [docker_container.this]
 }
 
 resource "adguard_list_filter" "adguard_dns" {
   name = "AdGuard DNS filter"
   url  = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt"
 
-  lifecycle {
-    replace_triggered_by = [docker_container.this]
-  }
+  depends_on = [docker_container.this]
 }

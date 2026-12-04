@@ -103,6 +103,7 @@ module "adguard_home_samson" {
     adguard = adguard.samson
   }
 
+  image_tag   = local.adguard_version_this_apply.samson
   router_addr = local.adguard.router_addr
   dns_records = local.adguard.dns_records
 

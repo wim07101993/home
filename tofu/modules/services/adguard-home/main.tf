@@ -15,16 +15,16 @@ resource "random_password" "admin" {
   special = false
 }
 
+# Kept on the host after an upgrade, so an instance can be started by hand from
+# the previous version when the new one cannot be pulled.
 resource "docker_image" "this" {
-  name         = "adguard/adguardhome:v1.0.1"
+  name         = "adguard/adguardhome:${var.image_tag}"
   keep_locally = true
-
-  # Pulled while the old container still runs. The other way round, the host
-  # loses its resolver before the pull, which then fails and leaves it down.
-  lifecycle {
-    create_before_destroy = true
-  }
 }
+
+# Anything else here that replaces the container replaces it on plop and samson
+# in the same apply: apply such a change with -target, one module at a time.
+# Only the version is staggered for you, by the root's adguard.tf.
 
 resource "docker_container" "this" {
   name    = "adguard-home"
@@ -65,12 +65,25 @@ resource "docker_container" "this" {
     container_path = "/opt/adguardhome/conf"
   }
 
+  # Only the first start of an empty conf uses the template. Copied over the
+  # existing config on every new container, it reset AdGuard to no filters, no
+  # rewrites and no .home upstream until config.tf ran again, which meant
+  # recreating config.tf's resources, and the provider's Delete fails against
+  # AdGuard 1.0.
   upload {
-    file = "/opt/adguardhome/conf/AdGuardHome.yaml"
+    file = "/opt/adguardhome/bootstrap.yaml"
     content = templatefile("${path.module}/AdGuardHome.yaml.tftpl", {
       password_hash = random_password.admin.bcrypt_hash
     })
   }
+  entrypoint = [
+    "/bin/sh", "-c",
+    <<-EOT
+      [ -e /opt/adguardhome/conf/AdGuardHome.yaml ] ||
+        cp /opt/adguardhome/bootstrap.yaml /opt/adguardhome/conf/AdGuardHome.yaml
+      exec /opt/adguardhome/AdGuardHome --no-check-update -c /opt/adguardhome/conf/AdGuardHome.yaml -w /opt/adguardhome/work
+    EOT
+  ]
 
   # Blocklists, query log and statistics.
   volumes {
