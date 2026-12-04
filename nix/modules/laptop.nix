@@ -1,25 +1,13 @@
-{ lib, pkgs, nixpkgs-unstable, ... }:
+{ lib, pkgs, ... }:
 
 # What wim's laptops share: Plasma, audio, VPNs and the everyday tools. The
 # hardware, and what the laptop is for, stay with the host.
 {
   imports = [
     ./tailscale.nix
-    "${nixpkgs-unstable}/nixos/modules/services/networking/nordvpn.nix"
   ];
 
-  # NordVPN reached nixpkgs after 26.05 branched off. Once a release has it
-  # (26.11 should), drop this, the import above and the flake's
-  # nixpkgs-unstable input.
-  nixpkgs.overlays = [
-    (final: prev: {
-      nordvpn = (import nixpkgs-unstable { inherit (prev.stdenv.hostPlatform) system; }).nordvpn;
-    })
-  ];
   services.nordvpn.enable = true;
-  # The module brings a manual chapter that 26.05's list of manual pages does
-  # not know, which fails the manual's build.
-  documentation.nixos.checkRedirects = false;
 
   networking.networkmanager.enable = true;
 

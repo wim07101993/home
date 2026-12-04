@@ -4,8 +4,9 @@
   "timezone": "Europe/Brussels",
 
   "automerge": false,
-  "schedule": ["on monday"],
-  "prConcurrentLimit": 5,
+  "schedule": ["at any time"],
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
 
   "nix": {
     "enabled": true,

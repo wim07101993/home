@@ -26,13 +26,13 @@ stdenv.mkDerivation {
   # Behringer's CDN puts every file under a hash of its own, so a newer
   # version's URL cannot be derived from this one: ./update.sh reads it off the
   # WING product page and rewrites these three lines.
-  version = "3.3.3";
+  version = "3.3.4";
   src = fetchurl {
-    url = "https://cdn-media.empowertribe.com/d8b54bb963e91c9baf1123827036faaf/Wing-Edit_LINUX_3.3.3.tar.gz";
-    hash = "sha256-xtnCRh/msXrhXiSE3To/mx9dQjjPsuu/OErcNMMhRMA=";
+    url = "https://cdn-media.empowertribe.com/599439501e1f45e3a300714e66a1b035/Wing-Edit_LINUX_3.3.4.tar.gz";
+    hash = "sha256-eItbt7AY61HLQ7n0+eRWWt12Ns089sQT63oCG53yGAs=";
   };
 
-  # The binary and its manual sit at the top of the archive, in no directory.
+  # The binary sits at the top of the archive, in no directory.
   sourceRoot = ".";
 
   nativeBuildInputs = [
@@ -65,7 +65,6 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
     install -Dm755 WING-Edit $out/libexec/wing-edit/WING-Edit
-    install -Dm644 Behringer_WING*.pdf -t $out/share/doc/wing-edit
     makeWrapper $out/libexec/wing-edit/WING-Edit $out/bin/wing-edit \
       --set-default JUCE_FONT_PATH "${dejavu_fonts}/share/fonts;${liberation_ttf}/share/fonts"
     runHook postInstall

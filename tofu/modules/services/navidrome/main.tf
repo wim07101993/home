@@ -11,7 +11,7 @@ resource "random_password" "admin" {
 }
 
 resource "docker_image" "this" {
-  name         = "deluan/navidrome:0.64.2"
+  name         = "deluan/navidrome:0.65.0"
   keep_locally = true
 }
 

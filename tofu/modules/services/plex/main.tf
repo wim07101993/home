@@ -1,5 +1,5 @@
 resource "docker_image" "this" {
-  name         = "plexinc/pms-docker:1.43.5.11079-b3b13e506"
+  name         = "plexinc/pms-docker:1.43.6.11212-fa660d0cd"
   keep_locally = true
 }
 
