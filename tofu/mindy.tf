@@ -79,6 +79,13 @@ module "it_tools" {
   }
 }
 
+# The cluster's superuser. Was typed in from /docker-volumes/db/db_password.txt
+# on mindy; that file is no longer read.
+resource "random_password" "mindy_pg_superuser" {
+  length  = 32
+  special = false
+}
+
 module "mindy_postgres" {
   source = "./modules/services/postgres"
 
@@ -86,7 +93,8 @@ module "mindy_postgres" {
     docker = docker.mindy
   }
 
-  host_port = local.mindy_ports.postgres
+  host_port          = local.mindy_ports.postgres
+  superuser_password = random_password.mindy_pg_superuser.result
 
   clients = ["memos", "kitchen-owl", "score", "donetick"]
 }
@@ -240,12 +248,6 @@ variable "mindy_addr" {
   description = "mindy's TAILNET address."
 }
 
-variable "mindy_pg_superuser_password" {
-  type        = string
-  sensitive   = true
-  description = "postgres superuser password on MINDY, from /docker-volumes/db/db_password.txt there. Different file and different value from bumba's."
-}
-
 variable "immich_pg_superuser_password" {
   type      = string
   sensitive = true
@@ -262,6 +264,12 @@ output "score_frontend_config" {
 output "filebrowser_admin_password" {
   value     = module.file_browser.admin_password
   sensitive = true
+}
+
+output "mindy_pg_superuser_password" {
+  description = "For databasus on samson, and pg-major-upgrade.sh."
+  value       = random_password.mindy_pg_superuser.result
+  sensitive   = true
 }
 
 

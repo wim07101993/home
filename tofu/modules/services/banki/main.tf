@@ -1,5 +1,5 @@
 resource "docker_image" "this" {
-  name         = "wim07101993/banki:v0.1.0"
+  name         = "wim07101993/banki:v0.2.0"
   keep_locally = true
 }
 

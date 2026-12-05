@@ -16,6 +16,13 @@ variable "host_port" {
   type = number
 }
 
+variable "superuser_password" {
+  type        = string
+  default     = null
+  sensitive   = true
+  description = "The postgres superuser's password, applied on every start. When null, it is whatever /docker-volumes/db/db_password.txt on the host held when the cluster was created."
+}
+
 variable "host_ip" {
   type        = string
   default     = null

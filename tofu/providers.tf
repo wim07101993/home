@@ -101,7 +101,7 @@ provider "postgresql" {
   port     = local.mindy_ports.postgres
   database = "postgres"
   username = "postgres"
-  password = var.mindy_pg_superuser_password
+  password = random_password.mindy_pg_superuser.result
   sslmode  = "disable"
 
   max_connections = 4
@@ -114,7 +114,7 @@ provider "postgresql" {
   port     = local.plop_ports.postgres
   database = "postgres"
   username = "postgres"
-  password = var.plop_pg_superuser_password
+  password = random_password.plop_pg_superuser.result
   sslmode  = "disable"
 
   max_connections = 4

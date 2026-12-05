@@ -86,6 +86,11 @@ module "arcane" {
   host_port      = local.plop_ports.arcane
 }
 
+resource "random_password" "plop_pg_superuser" {
+  length  = 32
+  special = false
+}
+
 # Its own, so bank transactions stay in the house. Only on the tailnet: for
 # tofu's postgresql.plop provider and samson's databasus.
 module "plop_postgres" {
@@ -95,8 +100,9 @@ module "plop_postgres" {
     docker = docker.plop
   }
 
-  host_port = local.plop_ports.postgres
-  host_ip   = var.plop_addr
+  host_port          = local.plop_ports.postgres
+  host_ip            = var.plop_addr
+  superuser_password = random_password.plop_pg_superuser.result
 
   clients = ["banki"]
 }
@@ -160,12 +166,6 @@ variable "plop_addr" {
   description = "plop's TAILNET address. Home Assistant, the Matter server and AdGuard Home's API; reached as wim over SSH for the docker provider."
 }
 
-variable "plop_pg_superuser_password" {
-  type        = string
-  sensitive   = true
-  description = "postgres superuser password on PLOP, from /docker-volumes/db/db_password.txt there. Its own value, like mindy's and bumba's."
-}
-
 variable "banki_kitchenowl_token" {
   type        = string
   sensitive   = true
@@ -177,6 +177,12 @@ variable "banki_kitchenowl_token" {
 output "adguard_home_password" {
   value     = module.adguard_home.admin_password
   sensitive = true
+}
+
+output "plop_pg_superuser_password" {
+  description = "For databasus on samson."
+  value       = random_password.plop_pg_superuser.result
+  sensitive   = true
 }
 
 output "forgejo_admin_password" {

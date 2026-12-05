@@ -20,9 +20,7 @@
 #   HCLOUD_TOKEN                  Hetzner Cloud API token
 #   TF_VAR_state_passphrase       state encryption passphrase, 16+ chars
 #   TF_VAR_bumba_pg_superuser_password        postgres superuser password on bumba
-#   TF_VAR_mindy_pg_superuser_password  ... and on mindy (a different value)
 #   TF_VAR_immich_pg_superuser_password ... and on immich's own postgres, :5434
-#   TF_VAR_plop_pg_superuser_password   ... and on plop
 #   TF_VAR_mailgun_api_key        Mailgun API key (mints SMTP credentials)
 #   TF_VAR_banki_kitchenowl_token KitchenOwl token banki imports with
 #   TOFU_STATE_DB_PASSWORD        the tofu_state role, for the BACKEND
@@ -42,16 +40,18 @@
 #
 #   export TF_VAR_state_passphrase="$(rbw get 'OpenTofu state')"   # or bw, pass, ...
 #
-# BITWARDEN (optional). Every secret lives as a hidden custom FIELD on ONE item
-# (default name "tofu home", override with TOFU_BW_ITEM). Field names are the
-# exact variable names below. Create or refresh it with:
+# BITWARDEN (optional). Every secret is its own item in ONE folder (default
+# "tofu", override with TOFU_BW_FOLDER). An item is found through its custom
+# field "env", which holds the exact variable name below -- not through its
+# name, which is for people. Create or refresh them with:
 #
 #   export BW_SESSION="$(bw unlock --raw)"
 #   bash bw-seed.sh
 #
-# One item rather than one per secret because twelve separate lookups meant
-# twelve chances for a name to not match -- which is exactly what happened on
-# 2026-09-19, silently, since `bw get` prints "Not found." and exits 0.
+# The folder is listed ONCE and every variable is a jq over that listing. Not a
+# `bw get item` per secret: twelve separate lookups meant twelve chances for a
+# name to not match -- which is exactly what happened on 2026-09-19, silently,
+# since `bw get` prints "Not found." and exits 0.
 #
 # This stays OPTIONAL by construction: the repo is public and not everyone who
 # runs it uses Bitwarden. A missing `bw`, a locked vault, a missing item or a
@@ -84,8 +84,8 @@ _tofu_has_tfvar() {   # _tofu_has_tfvar TF_VAR_foo
     "$_tofu_dir"/*.auto.tfvars "$_tofu_dir"/terraform.tfvars 2>/dev/null
 }
 
-# Fetches the item ONCE per sourcing and caches it -- `bw get` is a slow call
-# and there are a dozen fields to read out of it.
+# Lists the folder ONCE per sourcing and caches it -- every bw call is slow, and
+# there are a dozen secrets to read out of it.
 _tofu_bw_state=""
 _tofu_bw_json=""
 _tofu_bw_init() {
@@ -106,9 +106,13 @@ _tofu_bw_init() {
       return 0 ;;
     *) return 0 ;;
   esac
-  _tofu_bw_json="$(bw get item "${TOFU_BW_ITEM:-tofu home}" 2>/dev/null)" || _tofu_bw_json=""
-  if [ -z "$_tofu_bw_json" ]; then
-    echo "env.sh: no bitwarden item '${TOFU_BW_ITEM:-tofu home}' -- prompting instead." >&2
+  # `--search` matches substrings, so the exact name is picked out with jq.
+  local _folder
+  _folder="$(bw list folders --search "${TOFU_BW_FOLDER:-tofu}" 2>/dev/null \
+    | jq -r --arg n "${TOFU_BW_FOLDER:-tofu}" '[.[] | select(.name==$n)][0].id // empty' 2>/dev/null)"
+  [ -n "$_folder" ] && _tofu_bw_json="$(bw list items --folderid "$_folder" 2>/dev/null)" || _tofu_bw_json=""
+  if [ -z "$_tofu_bw_json" ] || [ "$_tofu_bw_json" = "[]" ]; then
+    echo "env.sh: no bitwarden folder '${TOFU_BW_FOLDER:-tofu}' with items in it -- prompting instead." >&2
     echo "        create it with: bash bw-seed.sh" >&2
     return 0
   fi
@@ -116,13 +120,14 @@ _tofu_bw_init() {
   return 0
 }
 
-# VARNAME -> the value of the hidden field with that exact name.
+# VARNAME -> the password of the item whose "env" field is that exact name.
 #
-# Prints nothing and returns non-zero when the field is absent, so the caller
+# Prints nothing and returns non-zero when there is no such item, so the caller
 # falls through to the prompt.
 _tofu_bw_get() {   # _tofu_bw_get VARNAME
   local _v
-  _v="$(printf '%s' "$_tofu_bw_json" | jq -r --arg n "$1" '.fields[]? | select(.name==$n) | .value // empty' 2>/dev/null)"
+  _v="$(printf '%s' "$_tofu_bw_json" | jq -r --arg n "$1" \
+    '[.[] | select(any(.fields[]?; .name=="env" and .value==$n))][0].login.password // empty' 2>/dev/null)"
   [ -n "$_v" ] || return 1
   printf '%s' "$_v"
 }
@@ -193,14 +198,14 @@ _tofu_need TF_VAR_state_passphrase "OpenTofu state encryption passphrase" || ret
 
 _tofu_need TF_VAR_bumba_pg_superuser_password "postgres SUPERUSER password on bumba" || return 1
 
-_tofu_need TF_VAR_mindy_pg_superuser_password "postgres SUPERUSER password on MINDY" || return 1
+# mindy's and plop's superuser passwords are not here: tofu generates them --
+# random_password.mindy_pg_superuser and .plop_pg_superuser -- and their
+# containers re-apply them on every start.
 
-# immich runs its OWN postgres on mindy:5434. Unlike the two above, this value
-# is ENFORCED: the container re-applies it on every start. Rotating it takes two
+# immich runs its OWN postgres on mindy:5434. Unlike bumba's, this value is
+# ENFORCED: the container re-applies it on every start. Rotating it takes two
 # applies -- see immich_pg_superuser_password in mindy.tf.
 _tofu_need TF_VAR_immich_pg_superuser_password "postgres SUPERUSER password on IMMICH'S postgres (mindy:5434)" || return 1
-
-_tofu_need TF_VAR_plop_pg_superuser_password "postgres SUPERUSER password on PLOP" || return 1
 
 # Backrest's repository password is NOT here. tofu generates it -- see
 # random_password.backrest_repository in estate.tf -- so there is nothing to type.

@@ -81,6 +81,8 @@
     - Arcane:
         href: 'http://100.117.36.52:3552/'
         icon: /icons/arcane.svg
+    - Banki:
+        href: 'http://100.117.36.52:8080/'
     - Backrest:
         href: 'http://100.117.36.52:9898/'
         icon: /icons/backrest.svg

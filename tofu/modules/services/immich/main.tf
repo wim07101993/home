@@ -95,7 +95,7 @@ resource "docker_container" "postgres" {
 
   upload {
     file       = "/usr/local/bin/assert-superuser-password.sh"
-    content    = file("${path.module}/assert-superuser-password.sh")
+    content    = file("${path.module}/../postgres/assert-superuser-password.sh")
     executable = true
   }
 
