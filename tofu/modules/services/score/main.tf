@@ -18,15 +18,25 @@ locals {
     tokenIntrospectionClientSecret = zitadel_application_api.api.client_secret
   })
 
-  web_config = jsonencode({
+
+  app_config = jsonencode({
     oidc = {
-      clientId              = zitadel_application_oidc.web.client_id
-      redirectUri           = "https://score.wvl.app/"
-      authorizationEndpoint = "https://auth.wvl.app/oauth/v2/authorize"
-      tokenEndpoint         = "https://auth.wvl.app/oauth/v2/token"
-      userInfoEndpoint      = "https://auth.wvl.app/oidc/v1/userinfo"
-      healthzEndpoint       = "https://auth.wvl.app/auth/v1/healthz"
-      rolesKey              = "urn:zitadel:iam:org:project:roles"
+      discoveryEndpoint = "https://auth.wvl.app/.well-known/openid-configuration"
+      healthzEndpoint   = "https://auth.wvl.app/auth/v1/healthz"
+      rolesKey          = "urn:zitadel:iam:org:project:roles"
+      scopes            = ["offline_access"]
+      client = {
+        clientId    = zitadel_application_oidc.web.client_id
+        redirectUri = "https://score.wvl.app/redirect.html"
+      }
+      mobileClient = {
+        clientId    = zitadel_application_oidc.native.client_id
+        redirectUri = "app.wvl.score://callback"
+      }
+      desktopClient = {
+        clientId    = zitadel_application_oidc.native.client_id
+        redirectUri = "http://localhost:7005/"
+      }
     }
     api = {
       baseUrl = "https://score-api.wvl.app"
@@ -35,7 +45,7 @@ locals {
 }
 
 resource "docker_image" "api" {
-  name         = "wim07101993/score:v0.6.0"
+  name         = "wim07101993/score:v0.8.0"
   keep_locally = true
 }
 
@@ -75,7 +85,7 @@ resource "docker_container" "api" {
 # --- the frontend -------------------------------------------------------
 
 resource "docker_image" "web" {
-  name         = "wim07101993/score-frontend:v0.6.0"
+  name         = "wim07101993/score-frontend:v0.8.0"
   keep_locally = true
 }
 
@@ -101,8 +111,8 @@ resource "docker_container" "web" {
   }
 
   upload {
-    file    = "/usr/share/nginx/html/config.json"
-    content = local.web_config
+    file    = "/usr/share/nginx/html/assets/assets/config.json"
+    content = local.app_config
   }
 
   networks_advanced {

@@ -253,6 +253,12 @@ variable "immich_pg_superuser_password" {
 
 # --- outputs --------------------------------------------------------------
 
+output "score_frontend_config" {
+  description = "The FRONTEND_PROD_CONFIG variable of the score repository. `tofu output -raw score_frontend_config | gh variable set FRONTEND_PROD_CONFIG -R wim07101993/score`."
+  sensitive   = true
+  value       = module.score.frontend_config
+}
+
 output "filebrowser_admin_password" {
   value     = module.file_browser.admin_password
   sensitive = true
