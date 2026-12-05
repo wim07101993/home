@@ -16,6 +16,12 @@ variable "host_port" {
   type = number
 }
 
+variable "host_ip" {
+  type        = string
+  default     = null
+  description = "The address host_port is published on. Every address of the host when null."
+}
+
 variable "clients" {
   type        = set(string)
   description = "The services that use this postgres. Each gets its own network to it, from the network_names output."

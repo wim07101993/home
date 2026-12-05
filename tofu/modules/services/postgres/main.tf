@@ -37,6 +37,7 @@ resource "docker_container" "this" {
   ports {
     internal = 5432
     external = var.host_port
+    ip       = var.host_ip
   }
 
   volumes {

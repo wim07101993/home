@@ -18,7 +18,6 @@ locals {
     tokenIntrospectionClientSecret = zitadel_application_api.api.client_secret
   })
 
-
   app_config = jsonencode({
     oidc = {
       discoveryEndpoint = "https://auth.wvl.app/.well-known/openid-configuration"

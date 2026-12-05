@@ -107,6 +107,19 @@ provider "postgresql" {
   max_connections = 4
 }
 
+# plop's postgres, banki's.
+provider "postgresql" {
+  alias    = "plop"
+  host     = var.plop_addr
+  port     = local.plop_ports.postgres
+  database = "postgres"
+  username = "postgres"
+  password = var.plop_pg_superuser_password
+  sslmode  = "disable"
+
+  max_connections = 4
+}
+
 provider "postgresql" {
   alias    = "immich"
   host     = var.mindy_addr

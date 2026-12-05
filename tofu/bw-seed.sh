@@ -46,9 +46,11 @@ VARS=(
   TF_VAR_bumba_pg_superuser_password
   TF_VAR_mindy_pg_superuser_password
   TF_VAR_immich_pg_superuser_password
+  TF_VAR_plop_pg_superuser_password
   ZITADEL_MASTERKEY
   BACKREST_REPOSITORY_PASSWORD
   TF_VAR_mailgun_api_key
+  TF_VAR_banki_kitchenowl_token
   STORAGE_BOX_PASSWORD
   IMMICH_DB_PASSWORD
   FILEBROWSER_ADMIN_PASSWORD
@@ -64,9 +66,11 @@ describe() {
     TF_VAR_bumba_pg_superuser_password)       echo "postgres superuser on bumba" ;;
     TF_VAR_mindy_pg_superuser_password) echo "postgres superuser on mindy (different value)" ;;
     TF_VAR_immich_pg_superuser_password) echo "postgres superuser on immich's own postgres, mindy:5434" ;;
+    TF_VAR_plop_pg_superuser_password)  echo "postgres superuser on plop (different value)" ;;
     ZITADEL_MASTERKEY)           echo "zitadel masterkey, 32 chars -- IRREPLACEABLE" ;;
     BACKREST_REPOSITORY_PASSWORD)       echo "encrypts the RESTIC repositories (generated, in state) -- lost = unreadable" ;;
     TF_VAR_mailgun_api_key)             echo "Mailgun API key" ;;
+    TF_VAR_banki_kitchenowl_token)      echo "KitchenOwl long-lived token banki imports with" ;;
     STORAGE_BOX_PASSWORD)        echo "Storage Box snow-white, MAIN account" ;;
     IMMICH_DB_PASSWORD)          echo "immich's APP role (generated, in state)" ;;
     FILEBROWSER_ADMIN_PASSWORD)         echo "filebrowser local admin, the fallback when OIDC is down (generated, in state)" ;;

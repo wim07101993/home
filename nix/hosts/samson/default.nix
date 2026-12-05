@@ -40,6 +40,7 @@
     { address = "100.127.106.121"; port = 5432; } # mindy
     { address = "100.127.106.121"; port = 5434; } # mindy, immich's
     { address = "100.104.241.49"; port = 5432; } # bumba
+    { address = "100.117.36.52"; port = 5432; } # plop, banki's
 
     # backrest: the Storage Box through bumba's proxy.
     { address = "100.104.241.49"; port = 2223; }

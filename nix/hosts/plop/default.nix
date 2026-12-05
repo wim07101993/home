@@ -91,6 +91,14 @@
     "d /docker-volumes/backrest 0755 root root -"
     "d /docker-volumes/backrest/data 0700 root root -"
     "d /docker-volumes/backrest/cache 0700 root root -"
+
+    # postgres, for banki, runs remapped as the image's postgres, uid 70: 165606
+    # on this host. Its entrypoint has no CAP_CHOWN, so the data directory must
+    # be its own already. db_password.txt is written by hand; it is read again
+    # after the switch to postgres, so `z` hands it over once it exists.
+    "d /docker-volumes/db 0755 root root -"
+    "d /docker-volumes/db/data 0700 165606 165606 -"
+    "z /docker-volumes/db/db_password.txt 0400 165606 165606 -"
   ];
 
   # tofu's matterjs-server runs as this account instead of the image's uid

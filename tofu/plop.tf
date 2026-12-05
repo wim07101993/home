@@ -8,6 +8,8 @@ locals {
     backrest         = 9898
     forgejo          = 3001
     arcane           = 3552
+    postgres         = 5432
+    banki            = 8080
   }
 }
 
@@ -84,6 +86,39 @@ module "arcane" {
   host_port      = local.plop_ports.arcane
 }
 
+# Its own, so bank transactions stay in the house. Only on the tailnet: for
+# tofu's postgresql.plop provider and samson's databasus.
+module "plop_postgres" {
+  source = "./modules/services/postgres"
+
+  providers = {
+    docker = docker.plop
+  }
+
+  host_port = local.plop_ports.postgres
+  host_ip   = var.plop_addr
+
+  clients = ["banki"]
+}
+
+# Belfius exports into KitchenOwl's expenses.
+module "banki" {
+  source = "./modules/services/banki"
+
+  providers = {
+    docker     = docker.plop
+    postgresql = postgresql.plop
+  }
+
+  db_network = module.plop_postgres.network_names["banki"]
+
+  tailscale_ip     = var.plop_addr
+  host_port        = local.plop_ports.banki
+  kitchenowl_token = var.banki_kitchenowl_token
+
+  depends_on = [module.plop_postgres]
+}
+
 module "backrest_plop" {
   source = "./modules/services/backrest"
 
@@ -123,6 +158,18 @@ module "backrest_plop" {
 variable "plop_addr" {
   type        = string
   description = "plop's TAILNET address. Home Assistant, the Matter server and AdGuard Home's API; reached as wim over SSH for the docker provider."
+}
+
+variable "plop_pg_superuser_password" {
+  type        = string
+  sensitive   = true
+  description = "postgres superuser password on PLOP, from /docker-volumes/db/db_password.txt there. Its own value, like mindy's and bumba's."
+}
+
+variable "banki_kitchenowl_token" {
+  type        = string
+  sensitive   = true
+  description = "A long-lived KitchenOwl token for banki, from keuken.wvl.app > Settings > Sessions. Expenses are created as its user."
 }
 
 # --- outputs --------------------------------------------------------------

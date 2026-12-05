@@ -22,7 +22,9 @@
 #   TF_VAR_bumba_pg_superuser_password        postgres superuser password on bumba
 #   TF_VAR_mindy_pg_superuser_password  ... and on mindy (a different value)
 #   TF_VAR_immich_pg_superuser_password ... and on immich's own postgres, :5434
+#   TF_VAR_plop_pg_superuser_password   ... and on plop
 #   TF_VAR_mailgun_api_key        Mailgun API key (mints SMTP credentials)
+#   TF_VAR_banki_kitchenowl_token KitchenOwl token banki imports with
 #   TOFU_STATE_DB_PASSWORD        the tofu_state role, for the BACKEND
 #   PG_CONN_STR                   overrides the last one entirely
 #   BUMBA_ADDR                    skips the `tailscale ip` lookup
@@ -198,6 +200,8 @@ _tofu_need TF_VAR_mindy_pg_superuser_password "postgres SUPERUSER password on MI
 # applies -- see immich_pg_superuser_password in mindy.tf.
 _tofu_need TF_VAR_immich_pg_superuser_password "postgres SUPERUSER password on IMMICH'S postgres (mindy:5434)" || return 1
 
+_tofu_need TF_VAR_plop_pg_superuser_password "postgres SUPERUSER password on PLOP" || return 1
+
 # Backrest's repository password is NOT here. tofu generates it -- see
 # random_password.backrest_repository in estate.tf -- so there is nothing to type.
 # Copy it to the vault after the first apply; bw-seed.sh does that for you.
@@ -207,6 +211,10 @@ _tofu_need TF_VAR_immich_pg_superuser_password "postgres SUPERUSER password on I
 # modules/zitadel/mail.tf -- so there is no SMTP password to type. Scope the key
 # in the Mailgun console; it can manage the whole account.
 _tofu_need TF_VAR_mailgun_api_key "Mailgun API key" || return 1
+
+# Made by hand in KitchenOwl, Settings > Sessions; banki's expenses are created
+# as its user.
+_tofu_need TF_VAR_banki_kitchenowl_token "KitchenOwl long-lived token for banki" || return 1
 
 if [ -z "${PG_CONN_STR:-}" ]; then
   _tofu_need TOFU_STATE_DB_PASSWORD "postgres password for role tofu_state (backend)" || return 1
