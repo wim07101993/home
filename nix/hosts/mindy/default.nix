@@ -64,8 +64,6 @@
   };
 
   homelab.containers.reachableOnTailnet = [
-    # navidrome, exposed as music.wvl.app
-    { address = "100.71.248.106"; port = 4533; }
     # backrest: samson's rest-server.
     { address = "100.71.248.106"; port = 8000; }
   ];
