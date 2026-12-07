@@ -82,6 +82,7 @@ module "mindy_postgres" {
     docker = docker.mindy
   }
 
+  host_ip            = var.mindy_addr
   host_port          = local.mindy_ports.postgres
   superuser_password = random_password.mindy_pg_superuser.result
 
@@ -103,7 +104,8 @@ module "memo" {
 
   depends_on = [module.mindy_postgres]
 
-  host_port = local.mindy_ports.memos
+  tailscale_ip = var.mindy_addr
+  host_port    = local.mindy_ports.memos
 }
 
 module "donetick" {
@@ -132,7 +134,8 @@ module "file_browser" {
 
   zitadel_org_id = module.zitadel.org_home_id
 
-  host_port = local.mindy_ports.filebrowser
+  tailscale_ip = var.mindy_addr
+  host_port    = local.mindy_ports.filebrowser
 }
 
 module "homepage" {
@@ -142,7 +145,8 @@ module "homepage" {
     docker = docker.mindy
   }
 
-  host_port = local.mindy_ports.homepage
+  tailscale_ip = var.mindy_addr
+  host_port    = local.mindy_ports.homepage
 }
 
 module "score" {
@@ -160,6 +164,7 @@ module "score" {
 
   depends_on = [module.mindy_postgres]
 
+  tailscale_ip  = var.mindy_addr
   api_host_port = local.mindy_ports.score_api
   web_host_port = local.mindy_ports.score_web
 }
@@ -193,6 +198,7 @@ module "immich" {
 
   superuser_password = var.immich_pg_superuser_password
 
+  tailscale_ip = var.mindy_addr
   host_port    = local.mindy_ports.immich
   db_host_port = local.mindy_ports.immich_postgres
 }

@@ -63,6 +63,7 @@ resource "docker_container" "api" {
   ports {
     internal = 7001
     external = var.api_host_port
+    ip       = var.tailscale_ip
   }
 
   upload {
@@ -107,6 +108,7 @@ resource "docker_container" "web" {
   ports {
     internal = 80
     external = var.web_host_port
+    ip       = var.tailscale_ip
   }
 
   upload {

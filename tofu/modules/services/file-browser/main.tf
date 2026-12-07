@@ -121,6 +121,7 @@ resource "docker_container" "this" {
   ports {
     internal = 80
     external = var.host_port
+    ip       = var.tailscale_ip
   }
 
   mounts {

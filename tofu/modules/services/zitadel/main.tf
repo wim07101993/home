@@ -46,6 +46,7 @@ resource "docker_container" "zitadel" {
   ports {
     internal = 8080
     external = var.host_port
+    ip       = var.tailscale_ip
   }
 
   upload {
@@ -139,6 +140,7 @@ resource "docker_container" "login" {
   ports {
     internal = 3000
     external = var.login_host_port
+    ip       = var.tailscale_ip
   }
 
   volumes {

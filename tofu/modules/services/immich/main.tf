@@ -150,6 +150,7 @@ resource "docker_container" "postgres" {
   ports {
     internal = 5432
     external = var.db_host_port
+    ip       = var.tailscale_ip
   }
 
   volumes {
@@ -260,6 +261,7 @@ resource "docker_container" "server" {
   ports {
     internal = 2283
     external = var.host_port
+    ip       = var.tailscale_ip
   }
 
   mounts {

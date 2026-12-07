@@ -82,6 +82,7 @@ module "zitadel_server" {
   depends_on = [module.postgres_bumba]
 
   # published on the host
+  tailscale_ip    = var.bumba_addr
   host_port       = local.bumba_ports.zitadel
   login_host_port = local.bumba_ports.zitadel_login
 }
@@ -99,6 +100,7 @@ module "postgres_bumba" {
     docker = docker.bumba
   }
 
+  host_ip   = var.bumba_addr
   host_port = local.bumba_ports.postgres
 
   clients = ["zitadel"]

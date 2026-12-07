@@ -33,3 +33,8 @@ variable "host_port" {
 variable "login_host_port" {
   type = number
 }
+
+variable "tailscale_ip" {
+  type        = string
+  description = "The host's tailnet address, the only one the ports are published on: a way in that does not depend on traefik."
+}
