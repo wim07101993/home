@@ -87,11 +87,6 @@
     "d /docker-volumes/filebrowser/config 0750 filebrowser filebrowser -"
     "Z /docker-volumes/filebrowser/config - filebrowser filebrowser -"
 
-    # tofu's traefik runs as 65532 in the remapped namespace: 231068 here.
-    "d /docker-volumes/traefik 0755 root root -"
-    "d /docker-volumes/traefik/letsencrypt 0755 231068 231068 -"
-    "Z /docker-volumes/traefik/letsencrypt - 231068 231068 -"
-
     # tofu's kitchen-owl runs as 1000 in the remapped namespace: 166536 here.
     "d /docker-volumes/kitchen-owl 0755 root root -"
     "d /docker-volumes/kitchen-owl/data 0755 166536 166536 -"

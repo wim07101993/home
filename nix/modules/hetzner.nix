@@ -17,6 +17,11 @@
   networking.useDHCP = false;
   networking.interfaces.eth0.useDHCP = true;
 
+  # The private network between bumba and mindy (tofu/modules/hetzner/
+  # network.tf). Its address, and the route to the rest of 10.10.0.0/16, come
+  # over DHCP too.
+  networking.interfaces.eth1.useDHCP = true;
+
   # IPv6 is routed to the server rather than offered over DHCPv6, and the
   # gateway is link-local, so the default route is onlink. The address itself is
   # per-host.

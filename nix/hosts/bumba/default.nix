@@ -25,6 +25,13 @@
     { address = "100.71.248.106"; port = 4533; }
   ];
 
+  # traefik forwards mindy's sites to mindy's internal traefik, on the private
+  # network (tofu/modules/hetzner/network.tf). Any container here can reach
+  # it: the allowlist is per host.
+  homelab.containers.reachableOnLan = [
+    { address = "10.10.0.3"; port = 80; }
+  ];
+
   systemd.tmpfiles.rules = [
     # tofu's traefik runs as 65532 in the remapped namespace: 231068 here. `Z`
     # re-owns its certificates on every boot and rebuild, keeping acme.json 0600.

@@ -16,6 +16,17 @@ in
       description = "TCP destinations on the tailnet that this host's containers may connect to. The rest of the tailnet is closed to them.";
     };
 
+    reachableOnLan = lib.mkOption {
+      type = lib.types.listOf (lib.types.submodule {
+        options = {
+          address = lib.mkOption { type = lib.types.str; };
+          port = lib.mkOption { type = lib.types.port; };
+        };
+      });
+      default = [ ];
+      description = "TCP destinations in 10.0.0.0/8 that this host's containers may connect to, when mayReachLan is off.";
+    };
+
     mayReachLan = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -106,9 +117,12 @@ in
       iptables -w -A from-containers -o tailscale0 -j DROP
     '' + lib.optionalString (!cfg.mayReachLan) ''
 
-      # The LAN, apart from DNS.
+      # The LAN, apart from DNS and what the host allows.
       iptables -w -A from-containers -d 10.0.0.0/8 -p udp --dport 53 -j RETURN
       iptables -w -A from-containers -d 10.0.0.0/8 -p tcp --dport 53 -j RETURN
+      ${lib.concatMapStrings (destination: ''
+        iptables -w -A from-containers -d ${destination.address} -p tcp --dport ${toString destination.port} -j RETURN
+      '') cfg.reachableOnLan}
       iptables -w -A from-containers -d 10.0.0.0/8 -j DROP
     '';
     networking.firewall.extraStopCommands = ''
