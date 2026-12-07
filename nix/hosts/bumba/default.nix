@@ -23,6 +23,8 @@
     { address = "100.71.248.106"; port = 8000; }
     # traefik: navidrome, exposed as music.wvl.app
     { address = "100.71.248.106"; port = 4533; }
+    # traefik: *.test.wvl.app, passed through to the test environment's traefik
+    { address = "100.117.36.52"; port = 8443; }
   ];
 
   # traefik forwards mindy's sites to mindy's internal traefik, on the private
