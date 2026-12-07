@@ -44,5 +44,13 @@ variable "http_port" {
 }
 
 variable "https_port" {
-  type = number
+  type        = number
+  default     = null
+  description = "Unset for a traefik that serves only plain HTTP, behind another one."
+}
+
+variable "listen_address" {
+  type        = string
+  default     = null
+  description = "The host address the ports are published on. Unset: every IPv4 and IPv6 address."
 }

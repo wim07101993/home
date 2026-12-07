@@ -12,3 +12,11 @@ output "storage_box_id" {
 output "storage_box_host" {
   value = hcloud_storage_box.backups.server
 }
+
+output "private_addresses" {
+  description = "Each server's address on the private network."
+  value = {
+    bumba = hcloud_server_network.bumba.ip
+    mindy = hcloud_server_network.mindy.ip
+  }
+}

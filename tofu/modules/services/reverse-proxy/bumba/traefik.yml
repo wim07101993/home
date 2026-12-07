@@ -28,9 +28,14 @@ entryPoints:
     http:
       tls:
         certResolver: le
-    # mindy's traefik sets respondingTimeouts of 600s for large uploads.
-    # bumba has never needed it; add `transport.respondingTimeouts` here if
-    # that changes.
+    # For uploads to mindy's sites: drive takes up to 2 GB, and immich's app
+    # sends a video in one request. traefik's default readTimeout is 60s.
+    # Timeouts exist per entrypoint, that is per port, not per router, so this
+    # holds for every site. mindy's entrypoint has the same.
+    transport:
+      respondingTimeouts:
+        readTimeout: 600s
+        idleTimeout: 600s
 
 # File only. No docker provider, which is what lets the docker socket stay
 # unmounted -- see ../main.tf.

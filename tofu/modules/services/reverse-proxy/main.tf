@@ -7,6 +7,14 @@ locals {
   }
   networks = toset([for x in var.routing : x.network if x.network != null])
 
+  dashboard_rule = "Host(`${var.dashboard_host}`)"
+
+  # IPv6 as well, unless the ports are for one address only. The provider
+  # publishes on 0.0.0.0 alone when given no address. The containers have no
+  # IPv6, so docker-proxy forwards it, and traefik sees the network's gateway
+  # as the client of an IPv6 request instead of the client itself.
+  publish_addresses = var.listen_address == null ? ["0.0.0.0", "::"] : [var.listen_address]
+
   config_path = "/etc/traefik/traefik.yml"
 }
 
@@ -34,18 +42,30 @@ resource "docker_container" "this" {
 
   command = ["--configFile=${local.config_path}"]
 
-  ports {
-    internal = 80
-    external = var.http_port
+  dynamic "ports" {
+    for_each = local.publish_addresses
+    content {
+      internal = 80
+      external = var.http_port
+      ip       = ports.value
+    }
   }
-  ports {
-    internal = 443
-    external = var.https_port
+  dynamic "ports" {
+    for_each = var.https_port == null ? [] : local.publish_addresses
+    content {
+      internal = 443
+      external = var.https_port
+      ip       = ports.value
+    }
   }
 
-  volumes {
-    host_path      = "/docker-volumes/traefik/letsencrypt"
-    container_path = "/letsencrypt"
+  # The certificates. A traefik without HTTPS, behind another one, gets none.
+  dynamic "volumes" {
+    for_each = var.https_port == null ? [] : ["/letsencrypt"]
+    content {
+      host_path      = "/docker-volumes/traefik/letsencrypt"
+      container_path = volumes.value
+    }
   }
 
   # One network per service, shared with traefik and nothing else, so a
@@ -76,7 +96,7 @@ resource "docker_container" "this" {
         routers = merge(
           {
             dashboard = {
-              rule        = "Host(`${var.dashboard_host}`)"
+              rule        = local.dashboard_rule
               service     = "api@internal"
               middlewares = ["dashboard-auth"]
             }

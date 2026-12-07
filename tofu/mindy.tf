@@ -1,7 +1,6 @@
 locals {
   mindy_ports = {
     traefik_http    = 80
-    traefik_https   = 443
     immich          = 2283
     smtp_relay      = 2525
     homepage        = 3001
@@ -55,8 +54,10 @@ module "mindy_traefik" {
     module.score.traefik,
   ]
 
-  http_port  = local.mindy_ports.traefik_http
-  https_port = local.mindy_ports.traefik_https
+  # Internal: plain HTTP on the private network, behind bumba's traefik, which
+  # terminates TLS for these sites too.
+  listen_address = module.hetzner.private_addresses.mindy
+  http_port      = local.mindy_ports.traefik_http
 }
 
 module "it_tools" {

@@ -45,6 +45,9 @@ module "reverse_proxy_bumba" {
     module.gatus.traefik,
     module.ntfy.traefik,
 
+    # Every site of mindy's, forwarded to its internal traefik.
+    module.mindy_traefik.traefik,
+
     # music.wvl.app. navidrome runs on samson; this route is the only way in
     # from the internet. Its rule is longer than feishin's, so it wins for
     # navidrome's paths, and feishin takes the rest.
