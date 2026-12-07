@@ -27,7 +27,7 @@ resource "hcloud_server" "mindy" {
   backups            = true
   delete_protection  = true
   rebuild_protection = true
-  firewall_ids       = [hcloud_firewall.default.id]
+  firewall_ids       = [hcloud_firewall.mindy.id]
   lifecycle {
     prevent_destroy = true
     ignore_changes = [
