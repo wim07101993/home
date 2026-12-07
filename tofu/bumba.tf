@@ -44,10 +44,26 @@ module "reverse_proxy_bumba" {
     module.zitadel_server.traefik,
     module.gatus.traefik,
     module.ntfy.traefik,
+
+    # music.wvl.app. navidrome runs on samson; this route is the only way in
+    # from the internet. Its rule is longer than feishin's, so it wins for
+    # navidrome's paths, and feishin takes the rest.
+    module.navidrome.traefik,
+    module.feishin_bumba.traefik,
   ]
 
   http_port  = local.bumba_ports.traefik_http
   https_port = local.bumba_ports.traefik_https
+}
+
+# Named for its host so that moving it here from mindy destroys the old one:
+# a module whose provider changes would leave its container behind on mindy.
+module "feishin_bumba" {
+  source = "./modules/services/feishin"
+
+  providers = {
+    docker = docker.bumba
+  }
 }
 
 module "zitadel_server" {

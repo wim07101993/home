@@ -21,6 +21,8 @@
   homelab.containers.reachableOnTailnet = [
     { address = "100.71.248.106"; port = 4005; }
     { address = "100.71.248.106"; port = 8000; }
+    # traefik: navidrome, exposed as music.wvl.app
+    { address = "100.71.248.106"; port = 4533; }
   ];
 
   systemd.tmpfiles.rules = [

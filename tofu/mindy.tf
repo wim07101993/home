@@ -45,7 +45,6 @@ module "mindy_traefik" {
   dashboard_host = "traefik.wvl.app"
 
   routing = [
-    module.feishin.traefik,
     module.file_browser.traefik,
     module.immich.traefik,
     module.homepage.traefik,
@@ -54,21 +53,10 @@ module "mindy_traefik" {
     module.memo.traefik,
     module.donetick.traefik,
     module.score.traefik,
-
-    # Runs on samson; this route is the only way in from the internet.
-    module.navidrome.traefik,
   ]
 
   http_port  = local.mindy_ports.traefik_http
   https_port = local.mindy_ports.traefik_https
-}
-
-module "feishin" {
-  source = "./modules/services/feishin"
-
-  providers = {
-    docker = docker.mindy
-  }
 }
 
 module "it_tools" {

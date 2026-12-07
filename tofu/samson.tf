@@ -62,7 +62,7 @@ module "plex" {
   }
 }
 
-# Public at music.wvl.app through mindy
+# Public at music.wvl.app through bumba
 module "navidrome" {
   source = "./modules/services/navidrome"
 
