@@ -27,7 +27,7 @@ jobs:
         with:
           tofu_version: v1.13.11
       - run: tofu fmt -check -recursive -diff
-      # -backend=false: the pg backend is only reachable over Tailscale.
-      # validate checks syntax, types and module wiring without it.
-      - run: tofu init -backend=false -input=false
-      - run: tofu validate
+      # Production. -backend=false: the pg backend is only reachable over
+      # Tailscale. validate checks syntax, types and module wiring without it.
+      - run: tofu -chdir=environments/production init -backend=false -input=false
+      - run: tofu -chdir=environments/production validate

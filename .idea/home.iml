@@ -7,6 +7,10 @@
       <excludeFolder url="file://$MODULE_DIR$/tofu/.terraform" />
       <excludeFolder url="file://$MODULE_DIR$/tofu/infra/.terraform" />
       <excludeFolder url="file://$MODULE_DIR$/tofu/test-nextgen/.terraform" />
+      <excludeFolder url="file://$MODULE_DIR$/tofu/environments/production/.terraform" />
+      <excludeFolder url="file://$MODULE_DIR$/tofu/environments/test-environment/nextgen/.terraform" />
+      <excludeFolder url="file://$MODULE_DIR$/tofu/environments/test-nextgen/.terraform" />
+      <excludeFolder url="file://$MODULE_DIR$/tofu/servers/plop/test-environment/nextgen/.terraform" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

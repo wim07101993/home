@@ -34,8 +34,17 @@ resource "docker_network" "ipv6" {
 
   name = "traefik-ipv6"
   ipv6 = true
+
+  # Both, with their gateways: Docker fills in what is left out, and the
+  # provider then replaces the network on every plan. The IPv4 subnet is the
+  # one Docker picked when the network was first created on bumba.
   ipam_config {
-    subnet = "fd5e:7a1b:9c2d:1::/64"
+    subnet  = "fd5e:7a1b:9c2d:1::/64"
+    gateway = "fd5e:7a1b:9c2d:1::1"
+  }
+  ipam_config {
+    subnet  = "172.25.0.0/16"
+    gateway = "172.25.0.1"
   }
 }
 
@@ -101,7 +110,7 @@ resource "docker_container" "this" {
 
   upload {
     file = "/etc/traefik/dynamic.yml"
-    content = yamlencode({
+    content = yamlencode(merge({
       http = {
         # nonsensitive: a bcrypt hash of a 32-character random password is safe
         # to show, and keeping it visible keeps routing changes readable in plans.
@@ -128,7 +137,28 @@ resource "docker_container" "this" {
         )
         services = local.services
       }
-    })
+      }, length(var.tls_passthrough) == 0 ? {} : {
+      tcp = {
+        routers = {
+          for name, p in var.tls_passthrough : name => {
+            rule    = "HostSNIRegexp(`${p.host_regexp}`)"
+            service = name
+            tls     = { passthrough = true }
+          }
+        }
+        services = {
+          for name, p in var.tls_passthrough : name => {
+            loadBalancer = {
+              servers          = [{ address = p.address }]
+              serversTransport = "proxy-protocol"
+            }
+          }
+        }
+        serversTransports = {
+          "proxy-protocol" = { proxyProtocol = { version = 2 } }
+        }
+      }
+    }))
   }
 }
 

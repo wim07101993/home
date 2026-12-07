@@ -65,7 +65,7 @@ variable "superuser_password" {
     postgres superuser password on immich's own cluster.
 
     SUPPLIED at the root, as var.immich_pg_superuser_password. It cannot live in
-    this module and cannot be generated: ../../../providers.tf configures the
+    this module and cannot be generated: ../../../environments/production/providers.tf configures the
     postgresql alias at mindy:5434 with it, provider config must resolve at plan
     time, and reading it from this module would be a cycle -- the provider would
     depend on the module that depends on the provider.

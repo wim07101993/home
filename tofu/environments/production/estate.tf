@@ -1,5 +1,5 @@
 module "hetzner" {
-  source = "./modules/hetzner"
+  source = "../../modules/hetzner"
 
 }
 
@@ -14,9 +14,9 @@ module "hetzner" {
 # cannot authenticate one. Nothing here authenticates with this.
 #
 # ONE value for both hosts. Their repositories are separated to confine the
-# Storage Box DELETE credential -- see modules/hetzner/storage-box.tf -- not to
-# compartmentalise the encryption, and two irreplaceable secrets instead of one
-# is a worse trade in the only scenario either matters.
+# Storage Box DELETE credential -- see ../../modules/hetzner/storage-box.tf --
+# not to compartmentalise the encryption, and two irreplaceable secrets instead
+# of one is a worse trade in the only scenario either matters.
 #
 # prevent_destroy IS NOT OPTIONAL HERE. This password has no reset path: a
 # `-replace` on it, or any change to `keepers`, regenerates the value, the next
@@ -50,8 +50,8 @@ resource "random_password" "backrest_repository" {
 # this key is the only mail secret left. One key mints as many as services need.
 #
 # The credentials themselves are NOT here -- each lives with its consumer,
-# modules/services/gatus/mail.tf and modules/zitadel/mail.tf. Only the key,
-# which configures the provider, is estate-level.
+# ../../modules/services/gatus/mail.tf and ../../modules/zitadel/mail.tf. Only
+# the key, which configures the provider, is estate-level.
 #
 # Scope it in the Mailgun console -- it can manage the whole account.
 variable "mailgun_api_key" {

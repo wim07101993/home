@@ -1,5 +1,6 @@
-# Rendered by ./main.tf. Templated rather than copied because it carries the
-# database password, the JWT secret and the OIDC client.
+# Rendered by ./main.tf, and by tofu/test-nextgen against Zitadel nextgen.
+# Templated rather than copied because it carries the database password, the
+# JWT secret and the OAuth client.
 name: "selfhosted"
 is_done_tick_dot_com: false
 # Refuses password sign-up. Accounts still come from zitadel on first sign-in;
@@ -64,9 +65,9 @@ oauth2:
   # The zitadel app is native and has no secret; zitadel ignores whatever is
   # sent. Donetick switches OIDC off without one, hence this placeholder.
   client_secret: "none-pkce-instead"
-  auth_url: "https://auth.wvl.app/oauth/v2/authorize"
-  token_url: "https://auth.wvl.app/oauth/v2/token"
-  user_info_url: "https://auth.wvl.app/oidc/v1/userinfo"
+  auth_url: "${auth_url}"
+  token_url: "${token_url}"
+  user_info_url: "${user_info_url}"
   redirect_url: "https://${host}/auth/oauth2"
   scopes: ["openid", "profile", "email"]
   pkce: true

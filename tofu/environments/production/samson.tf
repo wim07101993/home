@@ -22,7 +22,7 @@ check "samson_unique_ports" {
 }
 
 module "databasus" {
-  source = "./modules/services/databasus"
+  source = "../../modules/services/databasus"
 
   providers = {
     docker = docker.samson
@@ -33,7 +33,7 @@ module "databasus" {
 }
 
 module "smtp_relay" {
-  source = "./modules/services/smtp-relay"
+  source = "../../modules/services/smtp-relay"
 
   providers = {
     docker = docker.samson
@@ -44,7 +44,7 @@ module "smtp_relay" {
 }
 
 module "ftp" {
-  source = "./modules/services/ftp"
+  source = "../../modules/services/ftp"
 
   providers = {
     docker = docker.samson
@@ -55,7 +55,7 @@ module "ftp" {
 }
 
 module "plex" {
-  source = "./modules/services/plex"
+  source = "../../modules/services/plex"
 
   providers = {
     docker = docker.samson
@@ -64,7 +64,7 @@ module "plex" {
 
 # Public at music.wvl.app through bumba
 module "navidrome" {
-  source = "./modules/services/navidrome"
+  source = "../../modules/services/navidrome"
 
   providers = {
     docker = docker.samson
@@ -77,7 +77,7 @@ module "navidrome" {
 
 
 module "rest_server" {
-  source = "./modules/services/rest-server"
+  source = "../../modules/services/rest-server"
 
   providers = {
     docker = docker.samson
@@ -96,7 +96,7 @@ module "rest_server" {
 
 # redundancy in dns. Otherwise when plop gows doen because of updates, everybody breaks
 module "adguard_home_samson" {
-  source = "./modules/services/adguard-home"
+  source = "../../modules/services/adguard-home"
 
   providers = {
     docker  = docker.samson
@@ -112,7 +112,7 @@ module "adguard_home_samson" {
 }
 
 module "backrest_samson" {
-  source = "./modules/services/backrest"
+  source = "../../modules/services/backrest"
 
   providers = {
     docker = docker.samson

@@ -22,7 +22,7 @@ check "mindy_unique_ports" {
 }
 
 module "smtp_relay_mindy" {
-  source = "./modules/services/smtp-relay"
+  source = "../../modules/services/smtp-relay"
 
   providers = {
     docker = docker.mindy
@@ -33,7 +33,7 @@ module "smtp_relay_mindy" {
 }
 
 module "mindy_traefik" {
-  source = "./modules/services/reverse-proxy"
+  source = "../../modules/services/reverse-proxy"
 
   providers = {
     docker = docker.mindy
@@ -61,7 +61,7 @@ module "mindy_traefik" {
 }
 
 module "it_tools" {
-  source = "./modules/services/it-tools"
+  source = "../../modules/services/it-tools"
 
   providers = {
     docker = docker.mindy
@@ -76,7 +76,7 @@ resource "random_password" "mindy_pg_superuser" {
 }
 
 module "mindy_postgres" {
-  source = "./modules/services/postgres"
+  source = "../../modules/services/postgres"
 
   providers = {
     docker = docker.mindy
@@ -90,7 +90,7 @@ module "mindy_postgres" {
 }
 
 module "memo" {
-  source = "./modules/services/memo"
+  source = "../../modules/services/memo"
 
   providers = {
     docker     = docker.mindy
@@ -109,7 +109,7 @@ module "memo" {
 }
 
 module "donetick" {
-  source = "./modules/services/donetick"
+  source = "../../modules/services/donetick"
 
   providers = {
     docker     = docker.mindy
@@ -125,7 +125,7 @@ module "donetick" {
 }
 
 module "file_browser" {
-  source = "./modules/services/file-browser"
+  source = "../../modules/services/file-browser"
 
   providers = {
     docker  = docker.mindy
@@ -139,7 +139,7 @@ module "file_browser" {
 }
 
 module "homepage" {
-  source = "./modules/services/homepage"
+  source = "../../modules/services/homepage"
 
   providers = {
     docker = docker.mindy
@@ -150,7 +150,7 @@ module "homepage" {
 }
 
 module "score" {
-  source = "./modules/services/score"
+  source = "../../modules/services/score"
 
   providers = {
     docker     = docker.mindy
@@ -170,7 +170,7 @@ module "score" {
 }
 
 module "kitchen_owl" {
-  source = "./modules/services/kitchen-owl"
+  source = "../../modules/services/kitchen-owl"
 
   providers = {
     docker     = docker.mindy
@@ -186,7 +186,7 @@ module "kitchen_owl" {
 }
 
 module "immich" {
-  source = "./modules/services/immich"
+  source = "../../modules/services/immich"
 
   providers = {
     docker     = docker.mindy
@@ -205,7 +205,7 @@ module "immich" {
 
 
 module "backrest_mindy" {
-  source = "./modules/services/backrest"
+  source = "../../modules/services/backrest"
 
   providers = {
     docker = docker.mindy

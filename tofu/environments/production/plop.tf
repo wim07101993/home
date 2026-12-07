@@ -10,6 +10,10 @@ locals {
     arcane           = 3552
     postgres         = 5432
     banki            = 8080
+    # ../test-nextgen's traefik and postgres, in a root of its own: reserved
+    # here.
+    test_traefik  = 8443
+    test_postgres = 5433
   }
 }
 
@@ -21,7 +25,7 @@ check "plop_unique_ports" {
 }
 
 module "smtp_relay_plop" {
-  source = "./modules/services/smtp-relay"
+  source = "../../modules/services/smtp-relay"
 
   providers = {
     docker = docker.plop
@@ -32,7 +36,7 @@ module "smtp_relay_plop" {
 }
 
 module "home_assistant" {
-  source = "./modules/services/home-assistant"
+  source = "../../modules/services/home-assistant"
 
   providers = {
     docker  = docker.plop
@@ -46,7 +50,7 @@ module "home_assistant" {
 }
 
 module "adguard_home" {
-  source = "./modules/services/adguard-home"
+  source = "../../modules/services/adguard-home"
 
   providers = {
     docker  = docker.plop
@@ -62,7 +66,7 @@ module "adguard_home" {
 }
 
 module "forgejo" {
-  source = "./modules/services/forgejo"
+  source = "../../modules/services/forgejo"
 
   providers = {
     docker = docker.plop
@@ -74,7 +78,7 @@ module "forgejo" {
 
 # Compose stacks for testing, managed from a browser.
 module "arcane" {
-  source = "./modules/services/arcane"
+  source = "../../modules/services/arcane"
 
   providers = {
     docker  = docker.plop
@@ -94,7 +98,7 @@ resource "random_password" "plop_pg_superuser" {
 # Its own, so bank transactions stay in the house. Only on the tailnet: for
 # tofu's postgresql.plop provider and samson's databasus.
 module "plop_postgres" {
-  source = "./modules/services/postgres"
+  source = "../../modules/services/postgres"
 
   providers = {
     docker = docker.plop
@@ -109,7 +113,7 @@ module "plop_postgres" {
 
 # Belfius exports into KitchenOwl's expenses.
 module "banki" {
-  source = "./modules/services/banki"
+  source = "../../modules/services/banki"
 
   providers = {
     docker     = docker.plop
@@ -126,7 +130,7 @@ module "banki" {
 }
 
 module "backrest_plop" {
-  source = "./modules/services/backrest"
+  source = "../../modules/services/backrest"
 
   providers = {
     docker = docker.plop

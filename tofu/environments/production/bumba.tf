@@ -19,7 +19,7 @@ check "bumba_unique_ports" {
 }
 
 module "smtp_relay_bumba" {
-  source = "./modules/services/smtp-relay"
+  source = "../../modules/services/smtp-relay"
 
   providers = {
     docker = docker.bumba
@@ -30,7 +30,7 @@ module "smtp_relay_bumba" {
 }
 
 module "reverse_proxy_bumba" {
-  source = "./modules/services/reverse-proxy"
+  source = "../../modules/services/reverse-proxy"
 
   providers = {
     docker = docker.bumba
@@ -55,6 +55,15 @@ module "reverse_proxy_bumba" {
     module.feishin_bumba.traefik,
   ]
 
+  # The test environment in ../test-nextgen, whose traefik on plop gets the
+  # certificates for these names itself.
+  tls_passthrough = {
+    test = {
+      host_regexp = "^.+\\.test\\.wvl\\.app$"
+      address     = "${var.plop_addr}:${local.plop_ports.test_traefik}"
+    }
+  }
+
   http_port  = local.bumba_ports.traefik_http
   https_port = local.bumba_ports.traefik_https
 }
@@ -62,7 +71,7 @@ module "reverse_proxy_bumba" {
 # Named for its host so that moving it here from mindy destroys the old one:
 # a module whose provider changes would leave its container behind on mindy.
 module "feishin_bumba" {
-  source = "./modules/services/feishin"
+  source = "../../modules/services/feishin"
 
   providers = {
     docker = docker.bumba
@@ -70,7 +79,7 @@ module "feishin_bumba" {
 }
 
 module "zitadel_server" {
-  source = "./modules/services/zitadel"
+  source = "../../modules/services/zitadel"
 
   providers = {
     docker     = docker.bumba
@@ -88,13 +97,13 @@ module "zitadel_server" {
 }
 
 module "zitadel" {
-  source = "./modules/zitadel"
+  source = "../../modules/zitadel"
 
   depends_on = [module.zitadel_server]
 }
 
 module "postgres_bumba" {
-  source = "./modules/services/postgres"
+  source = "../../modules/services/postgres"
 
   providers = {
     docker = docker.bumba
@@ -107,7 +116,7 @@ module "postgres_bumba" {
 }
 
 module "storage_box_proxy" {
-  source = "./modules/services/storage-box-proxy"
+  source = "../../modules/services/storage-box-proxy"
 
   providers = {
     docker = docker.bumba
@@ -120,7 +129,7 @@ module "storage_box_proxy" {
 }
 
 module "gatus" {
-  source = "./modules/services/gatus"
+  source = "../../modules/services/gatus"
 
   providers = {
     docker  = docker.bumba
@@ -138,7 +147,7 @@ module "gatus" {
 }
 
 module "ntfy" {
-  source = "./modules/services/ntfy"
+  source = "../../modules/services/ntfy"
 
   providers = {
     docker = docker.bumba

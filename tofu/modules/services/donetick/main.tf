@@ -28,6 +28,10 @@ resource "docker_container" "this" {
       db_name     = postgresql_database.this.name
       jwt_secret  = random_password.jwt.result
       client_id   = zitadel_application_oidc.this.client_id
+
+      auth_url      = "https://auth.wvl.app/oauth/v2/authorize"
+      token_url     = "https://auth.wvl.app/oauth/v2/token"
+      user_info_url = "https://auth.wvl.app/oidc/v1/userinfo"
     })
   }
 

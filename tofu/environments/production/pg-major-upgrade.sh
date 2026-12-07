@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # Moves the postgres clusters on mindy and bumba to the major version that
-# modules/services/postgres/main.tf names. Bump that tag first, then run this
-# from a shell where env.sh has been sourced.
+# ../../modules/services/postgres/main.tf names. Bump that tag first, then run
+# this from a shell where env.sh has been sourced.
 #
 # A major version cannot start on the previous major's data directory, so per
 # host this is a dump and restore, not a container swap:
@@ -22,8 +22,8 @@ set -Eeuo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-NEW_IMAGE=$(sed -nE 's/^[[:space:]]*name[[:space:]]*=[[:space:]]*"(postgres:[^"]+)".*/\1/p' modules/services/postgres/main.tf)
-[[ $NEW_IMAGE =~ ^postgres:([0-9]+) ]] || { echo "cannot read the postgres image from modules/services/postgres/main.tf" >&2; exit 1; }
+NEW_IMAGE=$(sed -nE 's/^[[:space:]]*name[[:space:]]*=[[:space:]]*"(postgres:[^"]+)".*/\1/p' ../../modules/services/postgres/main.tf)
+[[ $NEW_IMAGE =~ ^postgres:([0-9]+) ]] || { echo "cannot read the postgres image from tofu/modules/services/postgres/main.tf" >&2; exit 1; }
 NEW_MAJOR=${BASH_REMATCH[1]}
 
 DUMP_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/pg-major-upgrade/$(date +%Y%m%dT%H%M%S)"
@@ -84,7 +84,7 @@ row_counts_per_table() {   # row_counts_per_table <addr> <password>
 # new major: its bundled pg_dump refuses a newer server.
 databasus_supports_new_major() {
   local image
-  image=$(sed -nE 's/^[[:space:]]*name[[:space:]]*=[[:space:]]*"(databasus\/[^"]+)".*/\1/p' modules/services/databasus/main.tf)
+  image=$(sed -nE 's/^[[:space:]]*name[[:space:]]*=[[:space:]]*"(databasus\/[^"]+)".*/\1/p' ../../modules/services/databasus/main.tf)
   docker run --rm --entrypoint test "$image" \
     -x "/app/assets/tools/x64/postgresql/postgresql-$NEW_MAJOR/bin/pg_dump"
 }
@@ -122,7 +122,7 @@ upgrade_cluster() {   # upgrade_cluster <host> <tofu module address> <client con
 
   log "$host: replacing db with $NEW_IMAGE (review the plan: only $module)"
   recovery="$host: the old cluster is untouched in /docker-volumes/db/data-pg$old_major, the dump in $dir/dumpall.sql.
-  to roll back: put the old tag back in modules/services/postgres/main.tf, then
+  to roll back: put the old tag back in tofu/modules/services/postgres/main.tf, then
     docker -H ssh://wim@$addr stop db
     docker -H ssh://wim@$addr run --rm -v /docker-volumes/db:/db $NEW_IMAGE sh -c 'rm -rf /db/data && mv /db/data-pg$old_major /db/data'
     tofu apply -target=$module
@@ -176,7 +176,7 @@ for m in "$bumba_major" "$mindy_major"; do
   (( m <= NEW_MAJOR )) || die "a host runs a newer major than $NEW_IMAGE"
 done
 (( bumba_major < NEW_MAJOR || mindy_major < NEW_MAJOR )) \
-  || die "both hosts already run $NEW_MAJOR. Bump the tag in modules/services/postgres/main.tf first."
+  || die "both hosts already run $NEW_MAJOR. Bump the tag in tofu/modules/services/postgres/main.tf first."
 
 if ! databasus_supports_new_major; then
   echo
@@ -204,12 +204,12 @@ fi
 
 if (( bumba_major < NEW_MAJOR )); then
   log "moving the state from bumba's postgres to a local file"
-  recovery="the state may be local already (tofu/terraform.tfstate, behind tofu/backend_override.tf).
+  recovery="the state may be local already (tofu/environments/production/terraform.tfstate, behind tofu/environments/production/backend_override.tf).
   to move it back: rm backend_override.tf && tofu init -migrate-state -force-copy"
   printf 'terraform {\n  backend "local" {}\n}\n' >backend_override.tf
   tofu init -migrate-state -force-copy
 
-  state_hint="THE STATE IS LOCAL (tofu/terraform.tfstate). Do not run tofu without backend_override.tf
+  state_hint="THE STATE IS LOCAL (tofu/environments/production/terraform.tfstate). Do not run tofu without backend_override.tf
 until it is moved back, which needs bumba's postgres up:
   rm backend_override.tf && tofu init -migrate-state -force-copy
 "
