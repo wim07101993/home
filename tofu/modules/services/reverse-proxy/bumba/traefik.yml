@@ -7,6 +7,11 @@
 # dynamic config and live in dynamic.yml. That split is traefik's, not ours:
 # static needs a restart, dynamic is hot-reloaded.
 
+# A header spelled like one traefik manages (X_Forwarded_For for
+# X-Forwarded-For) would reach the apps as is, and some read it as the real one.
+global:
+  aliasHeadersStrategy: delete
+
 log:
   level: DEBUG
 
@@ -21,6 +26,8 @@ entryPoints:
         entryPoint:
           to: websecure
           scheme: https
+      encodedCharacters:
+        allowEncodedNullCharacter: false
 
   websecure:
     address: ":443"
@@ -28,6 +35,10 @@ entryPoints:
     http:
       tls:
         certResolver: le
+      # An encoded null in a path has no use; refusing it also tells traefik the
+      # rest of these defaults were looked at.
+      encodedCharacters:
+        allowEncodedNullCharacter: false
     # For uploads to mindy's sites: drive takes up to 2 GB, and immich's app
     # sends a video in one request. traefik's default readTimeout is 60s.
     # Timeouts exist per entrypoint, that is per port, not per router, so this

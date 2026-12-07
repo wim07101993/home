@@ -3,6 +3,11 @@
 # Static only -- entrypoints and providers. Routers and
 # services are dynamic config and live in dynamic.yml beside this.
 
+# A header spelled like one traefik manages (X_Forwarded_For for
+# X-Forwarded-For) would reach the apps as is, and some read it as the real one.
+global:
+  aliasHeadersStrategy: delete
+
 log:
   level: DEBUG
 
@@ -16,6 +21,11 @@ entryPoints:
   web:
     address: ":80"
     asDefault: true
+    http:
+      # An encoded null in a path has no use; refusing it also tells traefik the
+      # rest of these defaults were looked at.
+      encodedCharacters:
+        allowEncodedNullCharacter: false
     # bumba's private address (tofu/modules/hetzner/network.tf). Its
     # X-Forwarded-Proto, -Host and -For are kept, not overwritten: without
     # them the apps would see http, and build http redirect URIs.

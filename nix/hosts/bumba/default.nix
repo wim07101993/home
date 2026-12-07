@@ -28,10 +28,6 @@
   # traefik forwards mindy's sites to mindy's internal traefik, on the private
   # network (tofu/modules/hetzner/network.tf). Any container here can reach
   # it: the allowlist is per host.
-  # traefik over IPv6. Docker forwards IPv4 to it past the firewall, but IPv6
-  # arrives at docker-proxy, a process on this host, where the firewall applies.
-  networking.firewall.allowedTCPPorts = [ 80 443 ];
-
   homelab.containers.reachableOnLan = [
     { address = "10.10.0.3"; port = 80; }
   ];

@@ -124,8 +124,19 @@ in
         iptables -w -A from-containers -d ${destination.address} -p tcp --dport ${toString destination.port} -j RETURN
       '') cfg.reachableOnLan}
       iptables -w -A from-containers -d 10.0.0.0/8 -j DROP
+    '' + ''
+
+      # IPv6: a container on a network with IPv6 (bumba's traefik, for its
+      # visitors) answers over it, and starts nothing. The rules above are IPv4
+      # only, and would not hold the tailnet's IPv6 addresses closed.
+      ip6tables -w -N DOCKER-USER 2>/dev/null || true
+      ip6tables -w -F DOCKER-USER
+      ip6tables -w -A DOCKER-USER -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+      ip6tables -w -A DOCKER-USER -i docker0 -j REJECT
+      ip6tables -w -A DOCKER-USER -i br-+ -j REJECT
     '';
     networking.firewall.extraStopCommands = ''
+      ip6tables -w -F DOCKER-USER 2>/dev/null || true
       iptables -w -F DOCKER-USER 2>/dev/null || true
       iptables -w -F from-containers 2>/dev/null || true
       iptables -w -X from-containers 2>/dev/null || true

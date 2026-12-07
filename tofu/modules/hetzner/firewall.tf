@@ -7,6 +7,13 @@ resource "hcloud_firewall" "default" {
     protocol   = "icmp"
     source_ips = ["0.0.0.0/0", "::/0"]
   }
+  // allow tailscale's direct connections; without it some peers stay on a relay
+  rule {
+    direction  = "in"
+    port       = "41641"
+    protocol   = "udp"
+    source_ips = ["0.0.0.0/0", "::/0"]
+  }
   // allow https traffic
   rule {
     direction  = "in"
@@ -37,6 +44,13 @@ resource "hcloud_firewall" "mindy" {
   rule {
     direction  = "in"
     protocol   = "icmp"
+    source_ips = ["0.0.0.0/0", "::/0"]
+  }
+  // allow tailscale's direct connections; without it some peers stay on a relay
+  rule {
+    direction  = "in"
+    port       = "41641"
+    protocol   = "udp"
     source_ips = ["0.0.0.0/0", "::/0"]
   }
 }

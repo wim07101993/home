@@ -10,9 +10,7 @@ locals {
   dashboard_rule = "Host(`${var.dashboard_host}`)"
 
   # IPv6 as well, unless the ports are for one address only. The provider
-  # publishes on 0.0.0.0 alone when given no address. The containers have no
-  # IPv6, so docker-proxy forwards it, and traefik sees the network's gateway
-  # as the client of an IPv6 request instead of the client itself.
+  # publishes on 0.0.0.0 alone when given no address.
   publish_addresses = var.listen_address == null ? ["0.0.0.0", "::"] : [var.listen_address]
 
   config_path = "/etc/traefik/traefik.yml"
@@ -26,6 +24,19 @@ resource "random_password" "dashboard" {
 resource "docker_image" "traefik" {
   name         = "traefik:v3.8.0"
   keep_locally = true
+}
+
+# For the IPv6 visitors of a traefik published on every address. Docker
+# forwards them to the container's IPv6 address, keeping theirs; a container
+# without one gets them through docker-proxy, from the network's gateway.
+resource "docker_network" "ipv6" {
+  count = var.listen_address == null ? 1 : 0
+
+  name = "traefik-ipv6"
+  ipv6 = true
+  ipam_config {
+    subnet = "fd5e:7a1b:9c2d:1::/64"
+  }
 }
 
 resource "docker_container" "this" {
@@ -74,6 +85,12 @@ resource "docker_container" "this" {
     for_each = local.networks
     content {
       name = networks_advanced.value
+    }
+  }
+  dynamic "networks_advanced" {
+    for_each = docker_network.ipv6
+    content {
+      name = networks_advanced.value.name
     }
   }
 
