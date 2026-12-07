@@ -85,6 +85,7 @@ assert &
 # `shared_preload_libraries = vchord.so, vectors.so` -- so the cluster comes up
 # and immich's vector extensions do not.
 #
-# Left as a variable rather than that path, because the same wrapper is meant
-# for bumba and mindy, whose stock images boot the plain entrypoint.
+# Left as a variable rather than that path, because the same wrapper runs in
+# the postgres module on mindy and plop, whose stock image boots the plain
+# entrypoint.
 exec "${REAL_ENTRYPOINT:-/usr/local/bin/docker-entrypoint.sh}" "$@"
