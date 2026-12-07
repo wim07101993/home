@@ -52,6 +52,7 @@
     tldr
     tmux
     lazydocker
+    jq
   ];
 
   boot.loader.grub.enable = true;
