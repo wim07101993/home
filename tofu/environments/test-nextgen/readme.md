@@ -25,6 +25,8 @@ And around them:
 | `flows/`             | the login flow the Home project serves: nextgen's default, returning to the app                 |
 | `traefik.tf`         | the traefik all names arrive at, with their certificates and routes                             |
 | `providers.tf`       | the providers and the state backend                                                             |
+| `env.sh`             | sets what tofu needs here: the state's passphrase and backend, plop's and bumba's addresses     |
+| `bw-seed.sh`         | writes this environment's credentials into its own Bitwarden folder                             |
 | `variables.tf`       | the inputs: plop's and bumba's addresses, the image under test                                  |
 | `outputs.tf`         | the Console's URL and admin, the issuer and the clients                                         |
 
@@ -86,23 +88,38 @@ refused (nothing on plop answers yet).
 
 ```bash
 cd tofu/environments/test-nextgen
-. ../production/env.sh     # state passphrase, backend, TF_VAR_plop_addr, TF_VAR_bumba_addr
+. ./env.sh                 # state passphrase, backend, TF_VAR_plop_addr, TF_VAR_bumba_addr
 TF_CLI_CONFIG_FILE=~/.local/share/tofu-dev/nextgen.tofurc tofu init
 TF_CLI_CONFIG_FILE=~/.local/share/tofu-dev/nextgen.tofurc tofu apply
 ```
 
 `tofu apply` runs `nextgen:latest`; `-var nextgen_image=ghcr.io/zitadel/nextgen:<tag>` pins one.
 
-`env.sh` asks for production's secrets too; this root uses none of them.
-
 The first apply waits for the certificates before it creates the Home project. The login image is built
 on plop, so a change under `../../modules/services/zitadel-nextgen-login/source` rebuilds it there.
 
-Then `tofu output console_url`, and sign in with `admin_email` and `tofu output -raw admin_password`. `issuer` and
+Then `tofu output console_url`, and sign in with `admin_email` and `tofu output -raw admin_password`, or with the
+"test-nextgen console admin" item once `bw-seed.sh` has run (below). `issuer` and
 `clients` are what an application would be configured with.
 
 The postgres is published on plop's tailnet address, port 5433, for the `postgresql` provider that creates the apps'
 databases, and for `psql`, which writes memo's sign-in into its database: the machine running tofu needs it.
+
+### Bitwarden
+
+Every credential of this environment is an item in its own folder, `tofu test-nextgen` (`TOFU_TEST_BW_FOLDER`
+overrides it), never in production's:
+
+```bash
+. ./env.sh
+export BW_SESSION="$(bw unlock --raw)"
+bash bw-seed.sh
+```
+
+It writes the two inputs `env.sh` reads, the state passphrase and the backend's password, which have production's
+values (the first run copies them from production's items), and the logins tofu generated: the Console admin, the
+postgres superuser and File Browser's admin. A generated one is written once it is in state; run it again after an
+apply that made or rotated one. From then on `env.sh` reads the inputs from that folder and prompts for nothing.
 
 ## Starting over
 

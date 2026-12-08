@@ -18,3 +18,9 @@ variable "server_network" {
   type        = string
   description = "The nextgen server's network: ../zitadel-nextgen's network output."
 }
+
+variable "sdk_version" {
+  type        = string
+  default     = "latest"
+  description = "The @zitadel/sdk-next version the login is built with. `latest` follows npm: a new release rebuilds the login at the next apply."
+}

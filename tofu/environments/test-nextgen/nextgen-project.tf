@@ -153,7 +153,8 @@ resource "zitadel_release" "home" {
   # nextgen's default login flow (packages/config/defaults/default-login.json
   # in zitadel/nextgen, without `$schema`): email, then password, and sign-up.
   # Its `done` step completes with `redirect`, not the default's `show`, so the
-  # login returns to the application that asked for it.
+  # login returns to the application that asked for it; `show` would send the
+  # browser to the login app's own post-sign-in page.
   flow_definitions = [file("${path.module}/flows/default-login.json")]
 
   applications = [

@@ -10,6 +10,21 @@ locals {
     for f in fileset("${path.module}/source", "**") : f
     if !startswith(f, "node_modules/") && !startswith(f, ".next/")
   ])
+
+  sdk_version = var.sdk_version == "latest" ? jsondecode(data.http.sdk_latest[0].response_body).version : var.sdk_version
+}
+
+data "http" "sdk_latest" {
+  count = var.sdk_version == "latest" ? 1 : 0
+
+  url = "https://registry.npmjs.org/@zitadel/sdk-next/latest"
+
+  lifecycle {
+    postcondition {
+      condition     = self.status_code == 200
+      error_message = "npm did not answer with @zitadel/sdk-next's latest release."
+    }
+  }
 }
 
 # Built on the host's daemon, from ./source sent as the build context. Built
@@ -23,6 +38,7 @@ resource "docker_image" "this" {
     context = "${path.module}/source"
     build_args = {
       NEXT_PUBLIC_ZITADEL_PROJECT_ID = var.project_id
+      ZITADEL_SDK_VERSION            = local.sdk_version
     }
 
     # The default, buildx, builds on the local docker of the machine tofu runs
@@ -32,8 +48,9 @@ resource "docker_image" "this" {
   }
 
   triggers = {
-    sources    = sha1(join("", [for f in local.sources : filesha1("${path.module}/source/${f}")]))
-    project_id = var.project_id
+    sources     = sha1(join("", [for f in local.sources : filesha1("${path.module}/source/${f}")]))
+    project_id  = var.project_id
+    sdk_version = local.sdk_version
   }
 }
 

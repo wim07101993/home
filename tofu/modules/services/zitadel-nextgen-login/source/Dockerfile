@@ -7,6 +7,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
+# The SDK the module chose (its var.sdk_version), over the one package.json
+# pins, together with the components and API client it depends on.
+ARG ZITADEL_SDK_VERSION
+RUN npm install --no-save "@zitadel/sdk-next@${ZITADEL_SDK_VERSION}"
+
 COPY . .
 
 # Next.js inlines NEXT_PUBLIC_* into the browser bundle at build time, so the

@@ -15,10 +15,11 @@ data "docker_registry_image" "this" {
   name = var.image
 }
 
+# Pulled by that digest: under the tag, the provider finds the copy it pulled
+# before on the host and does not pull again (4.7.0).
 resource "docker_image" "this" {
-  name          = var.image
-  keep_locally  = true
-  pull_triggers = [data.docker_registry_image.this.sha256_digest]
+  name         = "${replace(var.image, "/:[^:/]+$/", "")}@${data.docker_registry_image.this.sha256_digest}"
+  keep_locally = true
 }
 
 resource "docker_volume" "data" {
