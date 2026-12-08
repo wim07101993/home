@@ -38,7 +38,7 @@ module "reverse_proxy_bumba" {
 
   host           = "bumba"
   container_name = "reverse-proxy"
-  dashboard_host = "wvl.app"
+  dashboard_host = local.hosts.traefik_bumba
 
   routing = [
     module.zitadel_server.traefik,
@@ -76,6 +76,8 @@ module "feishin_bumba" {
   providers = {
     docker = docker.bumba
   }
+
+  host = local.hosts.music
 }
 
 module "zitadel_server" {
@@ -86,6 +88,7 @@ module "zitadel_server" {
     postgresql = postgresql.bumba
   }
 
+  host       = local.hosts.auth
   db_network = module.postgres_bumba.network_names["zitadel"]
 
   depends_on = [module.postgres_bumba]
@@ -94,12 +97,6 @@ module "zitadel_server" {
   tailscale_ip    = var.bumba_addr
   host_port       = local.bumba_ports.zitadel
   login_host_port = local.bumba_ports.zitadel_login
-}
-
-module "zitadel" {
-  source = "../../modules/zitadel"
-
-  depends_on = [module.zitadel_server]
 }
 
 module "postgres_bumba" {
@@ -132,18 +129,46 @@ module "gatus" {
   source = "../../modules/services/gatus"
 
   providers = {
-    docker  = docker.bumba
-    zitadel = zitadel
+    docker = docker.bumba
   }
 
-  tailscale_ip = var.bumba_addr
+  host   = local.hosts.status
+  config = file("${path.module}/gatus.yaml")
+  oidc = {
+    client_id     = zitadel_application_oidc.gatus.client_id
+    client_secret = zitadel_application_oidc.gatus.client_secret
+  }
 
-  zitadel_org_id = module.zitadel.org_home_id
-
+  smtp = {
+    username = "${mailgun_domain_credential.gatus_smtp.login}@${mailgun_domain_credential.gatus_smtp.domain}"
+    password = random_password.gatus_smtp.result
+  }
   ntfy       = module.ntfy.gatus
   ntfy_token = module.ntfy.gatus_token
 
-  host_port = local.bumba_ports.gatus
+  data_path    = "/docker-volumes/gatus/data"
+  tailscale_ip = var.bumba_addr
+  host_port    = local.bumba_ports.gatus
+}
+
+# gatus's mail account for its email alerts. The sender, recipient and SMTP
+# host are in gatus.yaml; the username is derived from this credential, so the
+# two cannot disagree -- the symptom of that would be a silent SMTP auth
+# failure: alerts generated, never delivered.
+resource "random_password" "gatus_smtp" {
+  length = 32
+
+  # Mailgun's SMTP password goes through SASL PLAIN and ends up interpolated
+  # into gatus.yaml. Alphanumeric avoids a class of quoting bugs for no real
+  # loss of entropy at this length.
+  special = false
+}
+
+resource "mailgun_domain_credential" "gatus_smtp" {
+  domain   = "mail.wvl.app"
+  login    = "gatus"
+  password = random_password.gatus_smtp.result
+  region   = "eu" # must match the SMTP host in gatus.yaml
 }
 
 module "ntfy" {
@@ -152,6 +177,8 @@ module "ntfy" {
   providers = {
     docker = docker.bumba
   }
+
+  host = local.hosts.ntfy
 }
 
 # --- inputs ---------------------------------------------------------------
@@ -168,38 +195,6 @@ variable "bumba_pg_superuser_password" {
 }
 
 # --- outputs --------------------------------------------------------------
-
-output "zitadel_apps" {
-  description = "New client ids and secrets for the cutover. `tofu output -json zitadel_apps`."
-  sensitive   = true
-  value = merge(
-    module.score.zitadel_apps,
-    {
-      "home/home assistant"        = module.home_assistant.zitadel_app
-      "memo/memo"                  = module.memo.zitadel_app
-      "keuken/kitchen owl web-app" = module.kitchen_owl.zitadel_app
-      "status/gatus"               = module.gatus.zitadel_app
-      "photos/immich"              = module.immich.zitadel_app
-      "drive/drive"                = module.file_browser.zitadel_app
-      "docker/arcane"              = module.arcane.zitadel_app
-      "tasks/donetick"             = module.donetick.zitadel_app
-    },
-  )
-}
-
-output "zitadel_project_ids" {
-  value = {
-    "home"   = module.home_assistant.zitadel_project_id
-    "memo"   = module.memo.zitadel_project_id
-    "keuken" = module.kitchen_owl.zitadel_project_id
-    "status" = module.gatus.zitadel_project_id
-    "photos" = module.immich.zitadel_project_id
-    "drive"  = module.file_browser.zitadel_project_id
-    "Score"  = module.score.zitadel_project_id
-    "docker" = module.arcane.zitadel_project_id
-    "tasks"  = module.donetick.zitadel_project_id
-  }
-}
 
 output "ntfy_password" {
   description = "The phone app's login on https://ntfy.wvl.app, user wim. `tofu output -raw ntfy_password`."

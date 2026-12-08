@@ -1,8 +1,9 @@
-variable "db_network" {
-  type = string
+variable "host" {
+  type        = string
+  description = "The name memos is served on."
 }
 
-variable "zitadel_org_id" {
+variable "db_network" {
   type = string
 }
 

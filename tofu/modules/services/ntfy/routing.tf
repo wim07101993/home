@@ -3,7 +3,7 @@ output "traefik" {
     network = docker_network.traefik.name
     routers = {
       ntfy = {
-        rule    = "Host(`${local.host}`)"
+        rule    = "Host(`${var.host}`)"
         service = "ntfy"
       }
     }

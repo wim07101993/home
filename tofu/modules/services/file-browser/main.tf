@@ -62,8 +62,8 @@ locals {
 
         oidc = {
           enabled        = true
-          issuerUrl      = var.oidc_issuer_url
-          clientId       = zitadel_application_oidc.this.client_id
+          issuerUrl      = var.oidc.issuer_url
+          clientId       = var.oidc.client_id
           scopes         = "openid profile email groups"
           userIdentifier = "preferred_username"
           createUser     = true

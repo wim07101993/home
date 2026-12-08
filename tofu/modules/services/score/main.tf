@@ -11,34 +11,34 @@ locals {
       "sslmode=disable",
     ])
 
-    tokenIntrospectionUrl          = "https://auth.wvl.app/oauth/v2/introspect"
-    userInfoUrl                    = "https://auth.wvl.app/oidc/v1/userinfo"
+    tokenIntrospectionUrl          = var.oidc.introspection_url
+    userInfoUrl                    = var.oidc.user_info_url
     rolesKey                       = "urn:zitadel:iam:org:project:roles"
-    tokenIntrospectionClientId     = zitadel_application_api.api.client_id
-    tokenIntrospectionClientSecret = zitadel_application_api.api.client_secret
+    tokenIntrospectionClientId     = var.oidc.api_client_id
+    tokenIntrospectionClientSecret = var.api_client_secret
   })
 
   app_config = jsonencode({
     oidc = {
-      discoveryEndpoint = "https://auth.wvl.app/.well-known/openid-configuration"
-      healthzEndpoint   = "https://auth.wvl.app/auth/v1/healthz"
+      discoveryEndpoint = var.oidc.discovery_endpoint
+      healthzEndpoint   = var.oidc.healthz_endpoint
       rolesKey          = "urn:zitadel:iam:org:project:roles"
       scopes            = ["offline_access"]
       client = {
-        clientId    = zitadel_application_oidc.web.client_id
-        redirectUri = "https://score.wvl.app/redirect.html"
+        clientId    = var.oidc.web_client_id
+        redirectUri = "https://${var.hosts.web[0]}/redirect.html"
       }
       mobileClient = {
-        clientId    = zitadel_application_oidc.native.client_id
+        clientId    = var.oidc.native_client_id
         redirectUri = "app.wvl.score://callback"
       }
       desktopClient = {
-        clientId    = zitadel_application_oidc.native.client_id
+        clientId    = var.oidc.native_client_id
         redirectUri = "http://localhost:7005/"
       }
     }
     api = {
-      baseUrl = "https://score-api.wvl.app"
+      baseUrl = "https://${var.hosts.api}"
     }
   })
 }
@@ -49,7 +49,7 @@ resource "docker_image" "api" {
 }
 
 resource "docker_container" "api" {
-  name    = "score-api"
+  name    = "${var.name_prefix}score-api"
   image   = docker_image.api.image_id
   restart = "unless-stopped"
 
@@ -60,10 +60,13 @@ resource "docker_container" "api" {
   }
   security_opts = ["no-new-privileges:true"]
 
-  ports {
-    internal = 7001
-    external = var.api_host_port
-    ip       = var.tailscale_ip
+  dynamic "ports" {
+    for_each = var.api_host_port == null ? [] : [var.api_host_port]
+    content {
+      internal = 7001
+      external = ports.value
+      ip       = var.tailscale_ip
+    }
   }
 
   upload {
@@ -90,7 +93,7 @@ resource "docker_image" "web" {
 }
 
 resource "docker_container" "web" {
-  name    = "score-web-app"
+  name    = "${var.name_prefix}score-web-app"
   image   = docker_image.web.image_id
   restart = "unless-stopped"
 
@@ -105,10 +108,13 @@ resource "docker_container" "web" {
   }
   security_opts = ["no-new-privileges:true"]
 
-  ports {
-    internal = 80
-    external = var.web_host_port
-    ip       = var.tailscale_ip
+  dynamic "ports" {
+    for_each = var.web_host_port == null ? [] : [var.web_host_port]
+    content {
+      internal = 80
+      external = ports.value
+      ip       = var.tailscale_ip
+    }
   }
 
   upload {
@@ -132,7 +138,7 @@ resource "docker_container" "web" {
 
 # The api, the frontend and traefik, nothing else.
 resource "docker_network" "traefik" {
-  name       = "traefik-score"
+  name       = "${var.name_prefix}traefik-score"
   driver     = "bridge"
   attachable = false
   ingress    = false

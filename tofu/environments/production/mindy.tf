@@ -41,7 +41,7 @@ module "mindy_traefik" {
 
   host           = "mindy"
   container_name = "traefik"
-  dashboard_host = "traefik.wvl.app"
+  dashboard_host = local.hosts.traefik_mindy
 
   routing = [
     module.file_browser.traefik,
@@ -66,6 +66,8 @@ module "it_tools" {
   providers = {
     docker = docker.mindy
   }
+
+  host = local.hosts.it_tools
 }
 
 # The cluster's superuser. Was typed in from /docker-volumes/db/db_password.txt
@@ -95,12 +97,10 @@ module "memo" {
   providers = {
     docker     = docker.mindy
     postgresql = postgresql.mindy
-    zitadel    = zitadel
   }
 
+  host       = local.hosts.memo
   db_network = module.mindy_postgres.network_names["memos"]
-
-  zitadel_org_id = module.zitadel.org_home_id
 
   depends_on = [module.mindy_postgres]
 
@@ -114,12 +114,17 @@ module "donetick" {
   providers = {
     docker     = docker.mindy
     postgresql = postgresql.mindy
-    zitadel    = zitadel
+  }
+
+  hosts = local.hosts.tasks
+  oidc = {
+    client_id     = zitadel_application_oidc.donetick.client_id
+    auth_url      = "${local.issuer}/oauth/v2/authorize"
+    token_url     = "${local.issuer}/oauth/v2/token"
+    user_info_url = "${local.issuer}/oidc/v1/userinfo"
   }
 
   db_network = module.mindy_postgres.network_names["donetick"]
-
-  zitadel_org_id = module.zitadel.org_home_id
 
   depends_on = [module.mindy_postgres]
 }
@@ -128,11 +133,14 @@ module "file_browser" {
   source = "../../modules/services/file-browser"
 
   providers = {
-    docker  = docker.mindy
-    zitadel = zitadel
+    docker = docker.mindy
   }
 
-  zitadel_org_id = module.zitadel.org_home_id
+  host = local.hosts.drive
+  oidc = {
+    issuer_url = local.issuer
+    client_id  = zitadel_application_oidc.drive.client_id
+  }
 
   tailscale_ip = var.mindy_addr
   host_port    = local.mindy_ports.filebrowser
@@ -145,6 +153,9 @@ module "homepage" {
     docker = docker.mindy
   }
 
+  host       = local.hosts.homepage
+  config_dir = "${path.module}/homepage"
+
   tailscale_ip = var.mindy_addr
   host_port    = local.mindy_ports.homepage
 }
@@ -155,12 +166,24 @@ module "score" {
   providers = {
     docker     = docker.mindy
     postgresql = postgresql.mindy
-    zitadel    = zitadel
   }
 
-  db_network = module.mindy_postgres.network_names["score"]
+  hosts = {
+    web = local.hosts.score
+    api = local.hosts.score_api
+  }
+  oidc = {
+    discovery_endpoint = "${local.issuer}/.well-known/openid-configuration"
+    healthz_endpoint   = "${local.issuer}/auth/v1/healthz"
+    introspection_url  = "${local.issuer}/oauth/v2/introspect"
+    user_info_url      = "${local.issuer}/oidc/v1/userinfo"
+    web_client_id      = zitadel_application_oidc.score_web.client_id
+    native_client_id   = zitadel_application_oidc.score_native.client_id
+    api_client_id      = zitadel_application_api.score_api.client_id
+  }
+  api_client_secret = zitadel_application_api.score_api.client_secret
 
-  zitadel_org_id = module.zitadel.org_home_id
+  db_network = module.mindy_postgres.network_names["score"]
 
   depends_on = [module.mindy_postgres]
 
@@ -175,12 +198,17 @@ module "kitchen_owl" {
   providers = {
     docker     = docker.mindy
     postgresql = postgresql.mindy
-    zitadel    = zitadel
+  }
+
+  host = local.hosts.keuken
+  oidc = {
+    issuer_url    = local.issuer
+    client_id     = zitadel_application_oidc.kitchen_owl.client_id
+    client_secret = zitadel_application_oidc.kitchen_owl.client_secret
   }
 
   db_network = module.mindy_postgres.network_names["kitchen-owl"]
-
-  zitadel_org_id = module.zitadel.org_home_id
+  data_path  = "/docker-volumes/kitchen-owl/data"
 
   depends_on = [module.mindy_postgres]
 }
@@ -190,11 +218,10 @@ module "immich" {
 
   providers = {
     docker     = docker.mindy
-    zitadel    = zitadel
     postgresql = postgresql.immich
   }
 
-  zitadel_org_id = module.zitadel.org_home_id
+  host = local.hosts.photos
 
   superuser_password = var.immich_pg_superuser_password
 

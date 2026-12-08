@@ -24,7 +24,7 @@ scene: !include scenes.yaml
 openid:
   client_id: "${client_id}"
   client_secret: "${client_secret}"
-  configure_url: "https://auth.wvl.app/.well-known/openid-configuration"
+  configure_url: "${discovery_url}"
   username_field: "preferred_username"
   scope: "openid profile email"
   block_login: true

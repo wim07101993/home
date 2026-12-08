@@ -51,18 +51,19 @@ resource "docker_container" "this" {
     "ARCANE_AUTH_LOCAL_ENABLED=false",
 
     "ARCANE_OIDC_ENABLED=true",
-    "ARCANE_OIDC_ISSUER_URL=${var.oidc_issuer_url}",
-    "ARCANE_OIDC_CLIENT_ID=${zitadel_application_oidc.this.client_id}",
-    "ARCANE_OIDC_CLIENT_SECRET=${zitadel_application_oidc.this.client_secret}",
+    "ARCANE_OIDC_ISSUER_URL=${var.oidc.issuer_url}",
+    "ARCANE_OIDC_CLIENT_ID=${var.oidc.client_id}",
+    "ARCANE_OIDC_CLIENT_SECRET=${var.oidc.client_secret}",
     "ARCANE_OIDC_PROVIDER_NAME=Home",
     "ARCANE_OIDC_AUTO_REDIRECT_TO_PROVIDER=true",
 
-    # Zitadel decides who gets in (see auth.tf), so everyone who does is admin.
+    # Zitadel decides who gets in (the project of its client), so everyone who
+    # does is admin.
     # Arcane only reads groups from a list or a string, and zitadel's roles
     # claim is an object, so the mapping matches the issuer, which every token
     # from zitadel carries.
     "ARCANE_OIDC_GROUPS_CLAIM=iss",
-    "ARCANE_OIDC_ROLE_MAPPINGS=${jsonencode([{ claimValue = var.oidc_issuer_url, roleId = "role_admin" }])}",
+    "ARCANE_OIDC_ROLE_MAPPINGS=${jsonencode([{ claimValue = var.oidc.issuer_url, roleId = "role_admin" }])}",
   ]
 
   ports {

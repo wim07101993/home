@@ -153,7 +153,7 @@ provider "docker" {
 }
 
 provider "zitadel" {
-  domain = "auth.wvl.app"
+  domain = local.hosts.auth
   port   = "443"
 
   system_api {

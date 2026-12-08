@@ -3,11 +3,11 @@ output "traefik" {
     network = docker_network.traefik.name
     routers = {
       zitadel = {
-        rule    = "Host(`auth.wvl.app`) && !PathPrefix(`/ui/v2/login`)"
+        rule    = "Host(`${var.host}`) && !PathPrefix(`/ui/v2/login`)"
         service = "zitadel"
       }
       "zitadel-login" = {
-        rule    = "Host(`auth.wvl.app`) && PathPrefix(`/ui/v2/login`)"
+        rule    = "Host(`${var.host}`) && PathPrefix(`/ui/v2/login`)"
         service = "zitadel-login"
       }
     }

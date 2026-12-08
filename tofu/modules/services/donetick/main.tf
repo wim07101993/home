@@ -4,7 +4,7 @@ resource "docker_image" "this" {
 }
 
 resource "docker_container" "this" {
-  name    = "donetick"
+  name    = "${var.name_prefix}donetick"
   image   = docker_image.this.image_id
   restart = "unless-stopped"
 
@@ -27,11 +27,11 @@ resource "docker_container" "this" {
       db_password = random_password.db.result
       db_name     = postgresql_database.this.name
       jwt_secret  = random_password.jwt.result
-      client_id   = zitadel_application_oidc.this.client_id
+      client_id   = var.oidc.client_id
 
-      auth_url      = "https://auth.wvl.app/oauth/v2/authorize"
-      token_url     = "https://auth.wvl.app/oauth/v2/token"
-      user_info_url = "https://auth.wvl.app/oidc/v1/userinfo"
+      auth_url      = var.oidc.auth_url
+      token_url     = var.oidc.token_url
+      user_info_url = var.oidc.user_info_url
     })
   }
 
@@ -56,7 +56,7 @@ resource "docker_container" "this" {
 }
 
 resource "docker_network" "traefik" {
-  name       = "traefik-donetick"
+  name       = "${var.name_prefix}traefik-donetick"
   driver     = "bridge"
   attachable = false
   ingress    = false
@@ -69,11 +69,10 @@ resource "random_password" "jwt" {
 }
 
 locals {
-  hosts = ["tasks.wvl.app", "todo.wvl.app"]
-  host  = local.hosts[0]
+  host = var.hosts[0]
 
   origins = concat(
-    [for h in local.hosts : "https://${h}"],
+    [for h in var.hosts : "https://${h}"],
     ["https://localhost", "http://localhost", "capacitor://localhost"],
   )
 }

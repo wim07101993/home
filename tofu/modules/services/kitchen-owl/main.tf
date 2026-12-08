@@ -9,18 +9,18 @@ resource "docker_image" "this" {
 }
 
 resource "docker_container" "this" {
-  name    = "kitchen-owl"
+  name    = "${var.name_prefix}kitchen-owl"
   image   = docker_image.this.image_id
   restart = "unless-stopped"
 
   env = [
-    "FRONT_URL=https://keuken.wvl.app",
+    "FRONT_URL=https://${var.host}",
     "DISABLE_USERNAME_PASSWORD_LOGIN=true",
 
-    "OIDC_ISSUER=https://auth.wvl.app",
+    "OIDC_ISSUER=${var.oidc.issuer_url}",
     "OIDC_NAME=Home",
-    "OIDC_CLIENT_ID=${zitadel_application_oidc.this.client_id}",
-    "OIDC_CLIENT_SECRET=${zitadel_application_oidc.this.client_secret}",
+    "OIDC_CLIENT_ID=${var.oidc.client_id}",
+    "OIDC_CLIENT_SECRET=${var.oidc.client_secret}",
 
     "JWT_SECRET_KEY=${random_password.jwt.result}",
 
@@ -41,11 +41,17 @@ resource "docker_container" "this" {
   }
   security_opts = ["no-new-privileges:true"]
 
-  mounts {
-    type   = "bind"
-    source = "/docker-volumes/kitchen-owl/data"
-    target = "/data"
+  dynamic "mounts" {
+    for_each = var.data_path == null ? [] : [var.data_path]
+    content {
+      type   = "bind"
+      source = mounts.value
+      target = "/data"
+    }
   }
+
+  # Without var.data_path, the photos last until the container is replaced.
+  tmpfs = var.data_path == null ? { "/data" = "mode=1777" } : null
 
   networks_advanced {
     name    = docker_network.traefik.name
@@ -60,7 +66,7 @@ resource "docker_container" "this" {
 
 # Shared with traefik and nothing else.
 resource "docker_network" "traefik" {
-  name       = "traefik-kitchen-owl"
+  name       = "${var.name_prefix}traefik-kitchen-owl"
   driver     = "bridge"
   attachable = false
   ingress    = false

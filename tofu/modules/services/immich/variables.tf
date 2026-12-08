@@ -1,3 +1,8 @@
+variable "host" {
+  type        = string
+  description = "The name immich is served on."
+}
+
 # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
 variable "image_tag" {
   type        = string
@@ -49,12 +54,6 @@ variable "library_path" {
 variable "db_data_path" {
   type    = string
   default = "/docker-volumes/immich/postgres"
-}
-
-# The org this project lives in. Passed from ../../zitadel, which owns the org
-# objects -- those are instance-level and not part of any one service.
-variable "zitadel_org_id" {
-  type = string
 }
 
 variable "superuser_password" {

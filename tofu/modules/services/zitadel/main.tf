@@ -51,7 +51,7 @@ resource "docker_container" "zitadel" {
 
   upload {
     file    = "/zitadel-config.yaml"
-    content = file("${path.module}/zitadel-config.yaml")
+    content = templatefile("${path.module}/zitadel-config.yaml.tftpl", { host = var.host })
   }
 
   upload {
@@ -128,7 +128,7 @@ resource "docker_container" "login" {
     "ZITADEL_API_URL=http://zitadel:8080",
     "NEXT_PUBLIC_BASE_PATH=/ui/v2/login",
     "ZITADEL_SERVICE_USER_TOKEN_FILE=/login-client/login-client.pat",
-    "CUSTOM_REQUEST_HEADERS=Host:auth.wvl.app",
+    "CUSTOM_REQUEST_HEADERS=Host:${var.host}",
     "ZITADEL_SESSION_COOKIE_SECRET=${random_password.session_cookie.result}",
   ]
 

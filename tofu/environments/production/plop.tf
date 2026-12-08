@@ -39,12 +39,15 @@ module "home_assistant" {
   source = "../../modules/services/home-assistant"
 
   providers = {
-    docker  = docker.plop
-    zitadel = zitadel
+    docker = docker.plop
   }
 
-  zitadel_org_id = module.zitadel.org_home_id
-  tailscale_ip   = var.plop_addr
+  oidc = {
+    discovery_url = "${local.issuer}/.well-known/openid-configuration"
+    client_id     = zitadel_application_oidc.home_assistant.client_id
+    client_secret = zitadel_application_oidc.home_assistant.client_secret
+  }
+  tailscale_ip = var.plop_addr
 
   host_port = local.plop_ports.home_assistant
 }
@@ -81,13 +84,16 @@ module "arcane" {
   source = "../../modules/services/arcane"
 
   providers = {
-    docker  = docker.plop
-    zitadel = zitadel
+    docker = docker.plop
   }
 
-  zitadel_org_id = module.zitadel.org_home_id
-  tailscale_ip   = var.plop_addr
-  host_port      = local.plop_ports.arcane
+  oidc = {
+    issuer_url    = local.issuer
+    client_id     = zitadel_application_oidc.arcane.client_id
+    client_secret = zitadel_application_oidc.arcane.client_secret
+  }
+  tailscale_ip = var.plop_addr
+  host_port    = local.plop_ports.arcane
 }
 
 resource "random_password" "plop_pg_superuser" {
@@ -124,6 +130,7 @@ module "banki" {
 
   tailscale_ip     = var.plop_addr
   host_port        = local.plop_ports.banki
+  kitchenowl_url   = "https://${local.hosts.keuken}"
   kitchenowl_token = var.banki_kitchenowl_token
 
   depends_on = [module.plop_postgres]

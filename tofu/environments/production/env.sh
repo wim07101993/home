@@ -212,9 +212,9 @@ _tofu_need TF_VAR_immich_pg_superuser_password "postgres SUPERUSER password on I
 # Copy it to the vault after the first apply; bw-seed.sh does that for you.
 
 # Mailgun. One key, not one password per service: tofu creates the SMTP
-# credentials itself -- ../../modules/services/gatus/mail.tf and
-# ../../modules/zitadel/mail.tf -- so there is no SMTP password to type. Scope
-# the key in the Mailgun console; it can manage the whole account.
+# credentials itself -- gatus's in bumba.tf, and zitadel.tf
+# -- so there is no SMTP password to type. Scope the key in the Mailgun console;
+# it can manage the whole account.
 _tofu_need TF_VAR_mailgun_api_key "Mailgun API key" || return 1
 
 # Made by hand in KitchenOwl, Settings > Sessions; banki's expenses are created

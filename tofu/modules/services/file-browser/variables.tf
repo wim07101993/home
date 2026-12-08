@@ -1,6 +1,14 @@
-variable "oidc_issuer_url" {
-  type    = string
-  default = "https://auth.wvl.app"
+variable "host" {
+  type        = string
+  description = "The name File Browser is served on."
+}
+
+variable "oidc" {
+  type = object({
+    issuer_url = string
+    client_id  = string
+  })
+  description = "File Browser's client, and the issuer it signs in at."
 }
 
 
@@ -51,10 +59,6 @@ variable "file_permissions" {
     delete   = true
     create   = true
   }
-}
-
-variable "zitadel_org_id" {
-  type = string
 }
 
 variable "host_port" {

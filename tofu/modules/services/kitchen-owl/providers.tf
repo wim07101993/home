@@ -9,8 +9,5 @@ terraform {
     postgresql = {
       source = "cyrilgdn/postgresql"
     }
-    zitadel = {
-      source = "zitadel/zitadel"
-    }
   }
 }

@@ -1,5 +1,3 @@
-# drive.wvl.app.
-#
 # ROUTER AND MIDDLEWARE SHARE A STEM so they cannot disagree. Under compose they
 # were `drive` and `fb-size-limit`, and the middleware was attached to a router
 # called `filebrowser` that did not exist -- traefik invented one with a rule of
@@ -10,7 +8,7 @@ output "traefik" {
     network = docker_network.traefik.name
     routers = {
       drive = {
-        rule        = "Host(`drive.wvl.app`)"
+        rule        = "Host(`${var.host}`)"
         service     = "filebrowser"
         middlewares = ["drive-size-limit"]
       }
@@ -21,7 +19,7 @@ output "traefik" {
       # frame blank. Rule length is traefik's default priority, so this wins over
       # `drive` for exactly these requests.
       drive-inline-pdf = {
-        rule        = "Host(`drive.wvl.app`) && Path(`/api/resources/download`) && Query(`inline`, `true`) && QueryRegexp(`file`, `(?i)\\.pdf$`)"
+        rule        = "Host(`${var.host}`) && Path(`/api/resources/download`) && Query(`inline`, `true`) && QueryRegexp(`file`, `(?i)\\.pdf$`)"
         service     = "filebrowser"
         middlewares = ["drive-inline-pdf"]
       }

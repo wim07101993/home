@@ -3,7 +3,7 @@ output "traefik" {
     network = docker_network.traefik.name
     routers = {
       keuken = {
-        rule    = "Host(`keuken.wvl.app`)"
+        rule    = "Host(`${var.host}`)"
         service = "kitchen-owl"
       }
     }

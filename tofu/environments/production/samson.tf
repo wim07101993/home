@@ -70,6 +70,7 @@ module "navidrome" {
     docker = docker.samson
   }
 
+  host         = local.hosts.music
   tailscale_ip = var.samson_addr
 
   host_port = local.samson_ports.navidrome

@@ -1,7 +1,7 @@
 resource "docker_network" "client" {
   for_each = var.clients
 
-  name       = "db-${each.key}"
+  name       = "${var.name_prefix}db-${each.key}"
   driver     = "bridge"
   attachable = false
   ingress    = false
@@ -25,7 +25,7 @@ locals {
 }
 
 resource "docker_container" "this" {
-  name    = "db"
+  name    = "${var.name_prefix}db"
   image   = docker_image.postgres.image_id
   restart = "unless-stopped"
 
@@ -44,11 +44,16 @@ resource "docker_container" "this" {
   }
   security_opts = ["no-new-privileges:true"]
 
-  env = [
+  # In a new docker volume the data directory does not exist yet, and as root
+  # the entrypoint would chown it once created, which needs CAP_CHOWN. As
+  # postgres from the start, it creates the directory as its own.
+  user = var.data_volume == null ? null : "70:70"
+
+  env = compact([
     "PGUSER=postgres",
     "POSTGRES_PASSWORD_FILE=${local.password_file}",
-    "PGDATA=/data/postgres",
-  ]
+    var.data_volume == null ? "PGDATA=/data/postgres" : "",
+  ])
 
   ports {
     internal = 5432
@@ -56,9 +61,12 @@ resource "docker_container" "this" {
     ip       = var.host_ip
   }
 
+  # A docker volume holds the image's whole /var/lib/postgresql, with the
+  # image's own PGDATA in it.
   volumes {
-    host_path      = "/docker-volumes/db/data"
-    container_path = "/data/postgres"
+    host_path      = var.data_volume == null ? "/docker-volumes/db/data" : null
+    volume_name    = var.data_volume
+    container_path = var.data_volume == null ? "/data/postgres" : "/var/lib/postgresql"
   }
 
   dynamic "volumes" {

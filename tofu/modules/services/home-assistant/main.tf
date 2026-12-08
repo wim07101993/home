@@ -45,8 +45,9 @@ resource "docker_container" "this" {
   upload {
     file = "/config/configuration.yaml"
     content = templatefile("${path.module}/configuration.yaml.tftpl", {
-      client_id     = zitadel_application_oidc.this.client_id
-      client_secret = zitadel_application_oidc.this.client_secret
+      discovery_url = var.oidc.discovery_url
+      client_id     = var.oidc.client_id
+      client_secret = var.oidc.client_secret
       tailscale_ip  = var.tailscale_ip
     })
   }

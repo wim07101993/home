@@ -1,8 +1,44 @@
+variable "name_prefix" {
+  type        = string
+  default     = ""
+  description = "Put before the container and network names, so two environments can share a host."
+}
+
+variable "host" {
+  type        = string
+  description = "The name the dashboard is served on."
+}
+
+variable "config" {
+  type        = string
+  description = <<-EOT
+    gatus's config.yaml: what it watches, and where it sends alerts. Secrets
+    stay out of it: it refers to them as $${GATUS_OIDC_CLIENT_ID} and the other
+    variables this module sets from var.oidc, var.smtp and var.ntfy.
+  EOT
+}
+
+variable "oidc" {
+  type = object({
+    client_id     = string
+    client_secret = string
+  })
+  sensitive   = true
+  description = "gatus's client at the issuer var.config names."
+}
+
+variable "must_run" {
+  type        = bool
+  default     = true
+  description = "False where gatus cannot start yet, so an apply does not wait for it."
+}
+
 variable "data_path" {
   type        = string
-  default     = "/docker-volumes/gatus/data"
+  default     = null
   description = <<-EOT
-    Holds the SQLite database: check results, uptime and past events.
+    Holds the SQLite database: check results, uptime and past events. Null
+    mounts nothing, for a config that keeps them in memory.
 
     Create it before the first apply:
 
@@ -17,6 +53,7 @@ variable "data_path" {
 
 variable "tailscale_ip" {
   type        = string
+  default     = null
   description = <<-EOT
     Host address to publish the dashboard on, as an out-of-band route.
 
@@ -29,23 +66,19 @@ variable "tailscale_ip" {
 }
 
 variable "host_port" {
-  type = number
+  type        = number
+  default     = null
+  description = "Null publishes nothing."
 }
 
-# Sender and recipient are in config.yaml -- they are choices, and belong in
-# the file that documents this deployment.
-#
-# The USERNAME is not a choice, and is no longer passed in: it is derived from
-# the credential in ./mail.tf, which this module now owns. Duplicating it as a
-# literal would let config.yaml and the real credential disagree, and the
-# symptom of that is a silent SMTP auth failure -- alerts generated, never
-# delivered, nothing on the dashboard wrong.
-#
-# The domain and region are the two things that are still inputs, so the
-# credential and the sender address in config.yaml cannot drift apart.
-variable "mail_domain" {
-  type    = string
-  default = "mail.wvl.app"
+variable "smtp" {
+  type = object({
+    username = string
+    password = string
+  })
+  default     = null
+  sensitive   = true
+  description = "The mail account var.config's email alerts send with. Null where it sends none."
 }
 
 variable "ntfy" {
@@ -54,16 +87,12 @@ variable "ntfy" {
     topic   = string
     network = string
   })
-  description = "Where alerts are pushed to the phone: ../ntfy's gatus output."
+  default     = null
+  description = "Where alerts are pushed to the phone: ../ntfy's gatus output. Null where it pushes none."
 }
 
 variable "ntfy_token" {
   type      = string
+  default   = null
   sensitive = true
-}
-
-# The org this project lives in. Passed from ../../zitadel, which owns the org
-# objects -- those are instance-level and not part of any one service.
-variable "zitadel_org_id" {
-  type = string
 }

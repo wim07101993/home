@@ -18,7 +18,7 @@ resource "docker_container" "this" {
   security_opts = ["no-new-privileges:true"]
 
   env = [
-    "NTFY_BASE_URL=https://${local.host}",
+    "NTFY_BASE_URL=https://${var.host}",
     "NTFY_LISTEN_HTTP=:8080",
     "NTFY_BEHIND_PROXY=true",
     "NTFY_CACHE_FILE=/var/lib/ntfy/cache.db",
@@ -94,7 +94,6 @@ resource "docker_network" "publishers" {
 }
 
 locals {
-  host        = "ntfy.wvl.app"
   topic       = "alerts"
   tasks_topic = "tasks"
 }
