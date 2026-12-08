@@ -5,14 +5,16 @@ and its own state (`tofu_test_nextgen`): nothing here is in a production plan.
 
 ## What runs where
 
-| Name                                                           | Runs                                         | File                                      |
-|----------------------------------------------------------------|----------------------------------------------|-------------------------------------------|
-| `zitadel.nextgen.test.wvl.app`                                 | the nextgen server: its API, and the Console | `plop.tf`, a module production can use    |
-| `auth.nextgen.test.wvl.app`                                    | the login app, the issuer of the Home apps   | `plop.tf`, a module production can use    |
-| `status.nextgen.test.wvl.app`                                  | gatus, watching this environment             | `plop.tf`, the module production uses too |
-| `tasks.nextgen.test.wvl.app`                                   | donetick                                     | `plop.tf`, the module production uses too |
-| `score.nextgen.test.wvl.app`, `score-api.nextgen.test.wvl.app` | score's web app and API                      | `plop.tf`, the module production uses too |
-| `keuken.nextgen.test.wvl.app`                                  | kitchen owl, its photos in memory            | `plop.tf`, the module production uses too |
+| Name                                                           | Runs                                          | File                                      |
+|----------------------------------------------------------------|-----------------------------------------------|-------------------------------------------|
+| `zitadel.nextgen.test.wvl.app`                                 | the nextgen server: its API, and the Console  | `plop.tf`, a module production can use    |
+| `auth.nextgen.test.wvl.app`                                    | the login app, the issuer of the Home apps    | `plop.tf`, a module production can use    |
+| `status.nextgen.test.wvl.app`                                  | gatus, watching this environment              | `plop.tf`, the module production uses too |
+| `tasks.nextgen.test.wvl.app`                                   | donetick                                      | `plop.tf`, the module production uses too |
+| `score.nextgen.test.wvl.app`, `score-api.nextgen.test.wvl.app` | score's web app and API                       | `plop.tf`, the module production uses too |
+| `keuken.nextgen.test.wvl.app`                                  | kitchen owl, its photos in memory             | `plop.tf`, the module production uses too |
+| `memo.nextgen.test.wvl.app`                                    | memos                                         | `plop.tf`, the module production uses too |
+| `drive.nextgen.test.wvl.app`                                   | File Browser, one share, everything in memory | `plop.tf`, the module production uses too |
 
 And around them:
 
@@ -20,15 +22,19 @@ And around them:
 |----------------------|-------------------------------------------------------------------------------------------------|
 | `hosts.tf`           | every name above, from one domain                                                               |
 | `nextgen-project.tf` | the Home project in nextgen: the apps' clients and secrets, and what nextgen cannot declare yet |
+| `flows/`             | the login flow the Home project serves: nextgen's default, returning to the app                 |
 | `traefik.tf`         | the traefik all names arrive at, with their certificates and routes                             |
 | `providers.tf`       | the providers and the state backend                                                             |
 | `variables.tf`       | the inputs: plop's and bumba's addresses, the image under test                                  |
 | `outputs.tf`         | the Console's URL and admin, the issuer and the clients                                         |
 
-gatus, donetick, score and kitchen owl sign in against nextgen. Each of them, and nextgen, has its own database in this
-environment's postgres, a call of production's postgres module in `plop.tf`. None of them signs anyone in yet: they
-need OpenID Connect, and score's API introspection, which nextgen does not have yet (see `./nextgen-project.tf`). gatus
-and kitchen owl do not even start until then; docker restarts them.
+gatus, donetick, score, kitchen owl, memo and File Browser sign in against nextgen. nextgen and each of them but File
+Browser has its own database in this environment's postgres, a call of production's postgres module in `plop.tf`.
+
+donetick and memo call nextgen's authorize, token and userinfo endpoints by their URLs, which nextgen serves. The others
+read the issuer's openid-configuration first, which nextgen does not serve yet, and score's API also needs token
+introspection (see `./nextgen-project.tf`). gatus, kitchen owl and File Browser do not even start until then; docker
+restarts them.
 
 All of it runs behind a traefik of its own on plop, which holds the Let's Encrypt certificates. The names resolve to
 bumba through the `*` record at Namecheap; bumba's traefik passes all of `*.test.wvl.app` through to this one still
@@ -96,7 +102,7 @@ Then `tofu output console_url`, and sign in with `admin_email` and `tofu output 
 `clients` are what an application would be configured with.
 
 The postgres is published on plop's tailnet address, port 5433, for the `postgresql` provider that creates the apps'
-databases.
+databases, and for `psql`, which writes memo's sign-in into its database: the machine running tofu needs it.
 
 ## Starting over
 
@@ -108,8 +114,9 @@ TF_CLI_CONFIG_FILE=$rc tofu state rm $(TF_CLI_CONFIG_FILE=$rc tofu state list | 
 TF_CLI_CONFIG_FILE=$rc tofu apply -replace=docker_volume.db -replace=module.nextgen.docker_volume.data
 ```
 
-The apply creates the Home project anew, with a new id, and rebuilds the login image for it. The clients keep their
-ids and secrets: those come from this root, not from nextgen. `prevent_destroy` on the databases is why they are forgotten rather than destroyed.
+The apply creates the Home project anew, with a new id, and rebuilds the login image for it. The clients keep their ids
+and secrets: those come from this root, not from nextgen. `prevent_destroy` on the databases is why they are forgotten
+rather than destroyed.
 
 ## What does not carry over
 

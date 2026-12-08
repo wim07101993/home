@@ -15,7 +15,7 @@ module "postgres" {
   host_port          = local.db_port
   superuser_password = random_password.pg_superuser.result
 
-  clients = ["nextgen", "donetick", "score", "kitchen-owl"]
+  clients = ["nextgen", "donetick", "score", "kitchen-owl", "memos"]
 }
 
 locals {
@@ -60,9 +60,10 @@ module "nextgen_login" {
   server_network = module.nextgen.network
 }
 
-# None of the apps below signs anyone in yet; nextgen-project.tf says why.
-# gatus and kitchen owl cannot even start: they read the issuer's
-# openid-configuration at startup, which nextgen does not serve yet.
+# Only donetick and memo can sign anyone in yet: they call nextgen's endpoints
+# by URL. The others need the issuer's openid-configuration, which nextgen does
+# not serve yet; gatus, kitchen owl and File Browser cannot even start
+# without it.
 
 module "gatus" {
   source = "../../modules/services/gatus"
@@ -123,6 +124,20 @@ module "gatus" {
         interval   = "5m"
         conditions = ["[STATUS] == 200"]
       },
+      {
+        name       = "memo"
+        group      = "test"
+        url        = "https://${local.hosts.memo}"
+        interval   = "5m"
+        conditions = ["[STATUS] == 200"]
+      },
+      {
+        name       = "drive"
+        group      = "test"
+        url        = "https://${local.hosts.drive}"
+        interval   = "5m"
+        conditions = ["[STATUS] == 200"]
+      },
     ]
   })
 }
@@ -134,6 +149,7 @@ module "donetick" {
   hosts       = [local.hosts.tasks]
   oidc = {
     client_id     = "donetick-app"
+    client_secret = random_password.client_secret["donetick-app"].result
     auth_url      = "${local.issuer}/authorize"
     token_url     = "${local.oauth_back_end}/token"
     user_info_url = "${local.oauth_back_end}/userinfo"
@@ -189,4 +205,41 @@ module "kitchen_owl" {
 resource "random_password" "score_api_introspection" {
   length  = 48
   special = false
+}
+
+module "memo" {
+  source = "../../modules/services/memo"
+
+  name_prefix = "zitadel-nextgen-"
+  host        = local.hosts.memo
+  oidc = {
+    client_id     = "memo-web"
+    client_secret = random_password.client_secret["memo-web"].result
+    auth_url      = "${local.issuer}/authorize"
+    token_url     = "${local.oauth_back_end}/token"
+    user_info_url = "${local.oauth_back_end}/userinfo"
+    field_mapping = { identifier = "sub", display_name = "name", email = "email" }
+  }
+
+  db_network = module.postgres.network_names["memos"]
+  db_address = { host = var.plop_addr, port = local.db_port }
+
+  depends_on = [module.postgres]
+}
+
+module "file_browser" {
+  source = "../../modules/services/file-browser"
+
+  name_prefix = "zitadel-nextgen-"
+  host        = local.hosts.drive
+  oidc = {
+    issuer_url    = local.issuer
+    client_id     = "drive-web"
+    client_secret = random_password.client_secret["drive-web"].result
+  }
+
+  # In memory, like its users: nothing of the family's.
+  shares = [
+    { dir = "test", name = "Test", default_enabled = true, read_only = false },
+  ]
 }

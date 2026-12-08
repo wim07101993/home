@@ -2,8 +2,8 @@
 # boundary of its users, as the org is in v4, so production's projects become
 # applications of this one project and the family keeps one account.
 #
-# gatus and kitchen owl run here too, against their clients (./plop.tf). memo
-# is only registered, with production's redirect URI. Copied from production's
+# gatus, kitchen owl, memo, donetick and drive run here too, against their
+# clients (./plop.tf). Copied from production's
 # registrations in ../production/zitadel-projects.tf: when one changes, change
 # it here too.
 #
@@ -12,12 +12,14 @@
 #   home assistant    dropped from the test
 #   arcane            only http redirect URIs; nextgen takes https, or http on
 #                     a loopback host
-#   drive, photos     no instance here to test them with
-#   donetick, score   public clients (PKCE, no secret): the API takes only
+#   photos            no instance here to test it with
+#   score             public clients (PKCE, no secret): the API takes only
 #                     confidential ones until public-client create is
-#                     unlocked. donetick and score run here regardless
-#                     (./plop.tf), with the client ids they will get:
-#                     donetick-app, score-web, score-native.
+#                     unlocked. score runs here regardless (./plop.tf), with
+#                     the client ids it will get: score-web, score-native.
+#   donetick, drive   public in production too, but declared here as
+#                     confidential, with a secret: donetick sends one anyway,
+#                     and File Browser takes one.
 #   score-api         an API application for token introspection; protected
 #                     APIs and introspection are a later step (ADR 082 §5)
 #   custom schemes    donetick://auth/oauth2, app.wvl.score://callback and
@@ -37,8 +39,9 @@
 resource "zitadel_project" "home" {
   name = "Home"
 
-  # The default user schema and login flow. The release below carries only
-  # applications and OAuth settings, and resolves the rest from the project.
+  # The default user schema, `human-user`, which the login flow in the release
+  # below names. The default flow it also seeds serves no login: a login only
+  # starts from a flow the deployed release pins.
   seed_defaults = true
 
   depends_on = [terraform_data.server_reachable]
@@ -60,7 +63,27 @@ locals {
         web = {
           type          = "confidential"
           grant_types   = ["authorization_code"]
-          redirect_uris = ["https://memo.wvl.app/auth/callback"]
+          redirect_uris = ["https://${local.hosts.memo}/auth/callback"]
+        }
+      }
+    }
+    donetick = {
+      name = "donetick"
+      clients = {
+        app = {
+          type          = "confidential"
+          grant_types   = ["authorization_code"]
+          redirect_uris = ["https://${local.hosts.tasks}/auth/oauth2"]
+        }
+      }
+    }
+    drive = {
+      name = "drive"
+      clients = {
+        web = {
+          type          = "confidential"
+          grant_types   = ["authorization_code"]
+          redirect_uris = ["https://${local.hosts.drive}/api/auth/oidc/callback"]
         }
       }
     }
@@ -126,6 +149,12 @@ resource "zitadel_variable" "client_secret" {
 
 resource "zitadel_release" "home" {
   provider = zitadel.home
+
+  # nextgen's default login flow (packages/config/defaults/default-login.json
+  # in zitadel/nextgen, without `$schema`): email, then password, and sign-up.
+  # Its `done` step completes with `redirect`, not the default's `show`, so the
+  # login returns to the application that asked for it.
+  flow_definitions = [file("${path.module}/flows/default-login.json")]
 
   applications = [
     for slug, app in local.applications : jsonencode({

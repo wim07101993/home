@@ -64,7 +64,7 @@ oauth2:
   client_id: "${client_id}"
   # The zitadel app is native and has no secret; zitadel ignores whatever is
   # sent. Donetick switches OIDC off without one, hence this placeholder.
-  client_secret: "none-pkce-instead"
+  client_secret: "${client_secret}"
   auth_url: "${auth_url}"
   token_url: "${token_url}"
   user_info_url: "${user_info_url}"

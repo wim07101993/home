@@ -15,6 +15,8 @@ variable "oidc" {
     auth_url      = string
     token_url     = string
     user_info_url = string
+    # Sent whether the client has one or not: see selfhosted.yaml.tftpl.
+    client_secret = optional(string, "none-pkce-instead")
   })
   description = "donetick's client and the issuer's endpoints it signs in with."
 }

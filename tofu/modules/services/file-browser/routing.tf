@@ -32,7 +32,7 @@ output "traefik" {
       "drive-inline-pdf" = { headers = { customResponseHeaders = { "Content-Security-Policy" = "" } } }
     }
     services = {
-      filebrowser = { loadBalancer = { servers = [{ url = "http://filebrowser:80" }] } }
+      filebrowser = { loadBalancer = { servers = [{ url = "http://${var.name_prefix}filebrowser:80" }] } }
     }
   }
 }

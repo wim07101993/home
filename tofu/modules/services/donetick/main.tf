@@ -21,13 +21,14 @@ resource "docker_container" "this" {
   upload {
     file = "/config/selfhosted.yaml"
     content = templatefile("${path.module}/selfhosted.yaml.tftpl", {
-      host        = local.host
-      origins     = local.origins
-      db_user     = postgresql_role.this.name
-      db_password = random_password.db.result
-      db_name     = postgresql_database.this.name
-      jwt_secret  = random_password.jwt.result
-      client_id   = var.oidc.client_id
+      host          = local.host
+      origins       = local.origins
+      db_user       = postgresql_role.this.name
+      db_password   = random_password.db.result
+      db_name       = postgresql_database.this.name
+      jwt_secret    = random_password.jwt.result
+      client_id     = var.oidc.client_id
+      client_secret = var.oidc.client_secret
 
       auth_url      = var.oidc.auth_url
       token_url     = var.oidc.token_url

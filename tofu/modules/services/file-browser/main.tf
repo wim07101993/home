@@ -1,13 +1,10 @@
 locals {
-  shares = [
-    { dir = "gezin-officieel", name = "Gezin officieel", default_enabled = true, read_only = false, source = "/mnt/rafiki/documents/gezin-officieel" },
-    { dir = "gezin-officieel-archive", name = "Gezin officieel archive", default_enabled = true, read_only = false, source = "/mnt/rafiki/documents/gezin-officieel-archive" },
-    { dir = "audio", name = "Audio", default_enabled = true, read_only = false, source = "/mnt/rafiki/audio" },
-    { dir = "audio-archive", name = "Audio archive", default_enabled = true, read_only = false, source = "/mnt/samson/audio-archive" },
-    { dir = "wim", name = "Wim privé", default_enabled = false, read_only = false, source = "/mnt/rafiki/documents/wim" },
-    { dir = "sara", name = "Sara prive", default_enabled = false, read_only = false, source = "/mnt/rafiki/documents/sara" },
-    { dir = "media", name = "Media", default_enabled = false, read_only = true, source = "/mnt/samson/media" },
-  ]
+  # What lasts only until the container is replaced: the users and shares
+  # without var.data_path, and the shares without a source.
+  in_memory = merge(
+    var.data_path == null ? { "/home/filebrowser/data" = "mode=1777" } : {},
+    { for s in var.shares : "/files/${s.dir}" => "mode=1777" if s.source == null },
+  )
 
   configPath = "/home/filebrowser/config.yaml"
   config = {
@@ -38,7 +35,7 @@ locals {
         createDirectoryPermission = "2775"
       }
 
-      sources = [for s in local.shares : {
+      sources = [for s in var.shares : {
         path = "/files/${s.dir}"
         name = s.name
         config = {
@@ -60,7 +57,7 @@ locals {
           signup  = false
         }
 
-        oidc = {
+        oidc = merge({
           enabled        = true
           issuerUrl      = var.oidc.issuer_url
           clientId       = var.oidc.client_id
@@ -70,7 +67,9 @@ locals {
           # TODO verify this works
           groupsClaim = "groups"
           adminGroup  = var.oidc_admin_group
-        }
+          }, {
+          for k, v in { clientSecret = var.oidc.client_secret } : k => v if v != null
+        })
       }
     }
 
@@ -93,11 +92,13 @@ resource "docker_image" "this" {
 }
 
 resource "docker_container" "this" {
-  name    = "filebrowser"
+  name    = "${var.name_prefix}filebrowser"
   image   = docker_image.this.image_id
   restart = "unless-stopped"
 
-  userns_mode = "host"
+  # A host account's files are only its own outside the daemon's user
+  # namespace remapping.
+  userns_mode = var.host_account == null ? null : "host"
 
   capabilities {
     drop = ["ALL"]
@@ -111,24 +112,30 @@ resource "docker_container" "this" {
     content = yamlencode(local.config)
   }
 
-  # 950 is the filebrowser account in nix/hosts/mindy/default.nix; the image's
-  # 1000 is wim on mindy. users (100) opens the shares to it. umask 002 keeps
-  # the parent folders an upload creates group-writable too.
-  user       = "950:950"
-  group_add  = ["100"]
+  # umask 002 keeps the parent folders an upload creates group-writable too.
+  user       = var.host_account == null ? null : var.host_account.user
+  group_add  = var.host_account == null ? null : var.host_account.groups
   entrypoint = ["/bin/sh", "-c", "umask 002 && exec ./filebrowser"]
 
-  ports {
-    internal = 80
-    external = var.host_port
-    ip       = var.tailscale_ip
+  dynamic "ports" {
+    for_each = var.host_port == null ? [] : [var.host_port]
+    content {
+      internal = 80
+      external = ports.value
+      ip       = var.tailscale_ip
+    }
   }
 
-  mounts {
-    type   = "bind"
-    source = "/docker-volumes/filebrowser/config"
-    target = "/home/filebrowser/data"
+  dynamic "mounts" {
+    for_each = var.data_path == null ? [] : [var.data_path]
+    content {
+      type   = "bind"
+      source = mounts.value
+      target = "/home/filebrowser/data"
+    }
   }
+
+  tmpfs = length(local.in_memory) == 0 ? null : local.in_memory
 
   # Never onto a symlink: Docker follows a symlinked target inside the
   # container and mounts at the link's destination, leaving /files/<dir> a
@@ -138,7 +145,7 @@ resource "docker_container" "this" {
   # rslave for audio-archive, an automount: the NFS mount the first access
   # triggers on the host only reaches the container through propagation.
   dynamic "mounts" {
-    for_each = { for s in local.shares : s.dir => s }
+    for_each = { for s in var.shares : s.dir => s if s.source != null }
     content {
       type      = "bind"
       source    = mounts.value.source
@@ -158,7 +165,7 @@ resource "docker_container" "this" {
 
 # Shared with traefik and nothing else.
 resource "docker_network" "traefik" {
-  name       = "traefik-filebrowser"
+  name       = "${var.name_prefix}traefik-filebrowser"
   driver     = "bridge"
   attachable = false
   ingress    = false

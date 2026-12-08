@@ -142,6 +142,24 @@ module "file_browser" {
     client_id  = zitadel_application_oidc.drive.client_id
   }
 
+  shares = [
+    { dir = "gezin-officieel", name = "Gezin officieel", default_enabled = true, read_only = false, source = "/mnt/rafiki/documents/gezin-officieel" },
+    { dir = "gezin-officieel-archive", name = "Gezin officieel archive", default_enabled = true, read_only = false, source = "/mnt/rafiki/documents/gezin-officieel-archive" },
+    { dir = "audio", name = "Audio", default_enabled = true, read_only = false, source = "/mnt/rafiki/audio" },
+    { dir = "audio-archive", name = "Audio archive", default_enabled = true, read_only = false, source = "/mnt/samson/audio-archive" },
+    { dir = "wim", name = "Wim privé", default_enabled = false, read_only = false, source = "/mnt/rafiki/documents/wim" },
+    { dir = "sara", name = "Sara prive", default_enabled = false, read_only = false, source = "/mnt/rafiki/documents/sara" },
+    { dir = "media", name = "Media", default_enabled = false, read_only = true, source = "/mnt/samson/media" },
+  ]
+  data_path = "/docker-volumes/filebrowser/config"
+
+  # The filebrowser account in nix/hosts/mindy/default.nix; the image's 1000 is
+  # wim on mindy. users (100) opens the shares to it.
+  host_account = {
+    user   = "950:950"
+    groups = ["100"]
+  }
+
   tailscale_ip = var.mindy_addr
   host_port    = local.mindy_ports.filebrowser
 }

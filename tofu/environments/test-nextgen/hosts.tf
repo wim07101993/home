@@ -17,6 +17,8 @@ locals {
     status    = "status.${local.domain}"
     tasks     = "tasks.${local.domain}"
     keuken    = "keuken.${local.domain}"
+    memo      = "memo.${local.domain}"
+    drive     = "drive.${local.domain}"
     score     = "score.${local.domain}"
     score_api = "score-api.${local.domain}"
   }

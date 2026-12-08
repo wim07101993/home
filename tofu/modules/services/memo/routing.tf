@@ -8,7 +8,7 @@ output "traefik" {
       }
     }
     services = {
-      memos = { loadBalancer = { servers = [{ url = "http://memos:5230" }] } }
+      memos = { loadBalancer = { servers = [{ url = "http://${var.name_prefix}memos:5230" }] } }
     }
   }
 }

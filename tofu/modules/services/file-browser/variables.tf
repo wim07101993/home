@@ -1,3 +1,9 @@
+variable "name_prefix" {
+  type        = string
+  default     = ""
+  description = "Put before the container and network names, so two environments can share a host."
+}
+
 variable "host" {
   type        = string
   description = "The name File Browser is served on."
@@ -5,12 +11,12 @@ variable "host" {
 
 variable "oidc" {
   type = object({
-    issuer_url = string
-    client_id  = string
+    issuer_url    = string
+    client_id     = string
+    client_secret = optional(string)
   })
   description = "File Browser's client, and the issuer it signs in at."
 }
-
 
 # Members of this group in the `groups` claim are made admin. Unlike scopes,
 # this IS re-applied on every login, for existing users too.
@@ -62,10 +68,39 @@ variable "file_permissions" {
 }
 
 variable "host_port" {
-  type = number
+  type        = number
+  default     = null
+  description = "Where File Browser is published on var.tailscale_ip, besides traefik. Not published when null."
 }
 
 variable "tailscale_ip" {
   type        = string
+  default     = null
   description = "The host's tailnet address, the only one the ports are published on."
+}
+
+variable "shares" {
+  type = list(object({
+    dir             = string
+    name            = string
+    default_enabled = bool
+    read_only       = bool
+    source          = optional(string)
+  }))
+  description = "The folders File Browser serves, each from a host directory, or from memory when source is null."
+}
+
+variable "data_path" {
+  type        = string
+  default     = null
+  description = "Where File Browser keeps its database of users and shares on the host. Null keeps it in memory."
+}
+
+variable "host_account" {
+  type = object({
+    user   = string
+    groups = list(string)
+  })
+  default     = null
+  description = "A host account to run as, so the shares' files are that account's on the host. Null runs as the image's user."
 }
