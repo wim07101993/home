@@ -15,7 +15,7 @@ resource "docker_network" "this" {
 # --- home assistant ------------------------------------------------------
 
 resource "docker_image" "this" {
-  name         = "homeassistant/home-assistant:2026.12.0"
+  name         = "homeassistant/home-assistant:2026.12.1"
   keep_locally = true
 }
 
