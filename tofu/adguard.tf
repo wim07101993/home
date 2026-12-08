@@ -15,7 +15,7 @@ locals {
 # renovate: datasource=docker depName=adguard/adguardhome
 variable "adguard_version" {
   type        = string
-  default     = "v1.0.1"
+  default     = "v1.0.2"
   description = "The AdGuard Home image tag both instances move to, one apply per instance."
 }
 
