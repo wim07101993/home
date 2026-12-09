@@ -25,7 +25,7 @@ output "gatus_token" {
 # the URL: ntfy reads ?auth= as the base64url of the Authorization header.
 output "donetick_webhook_url" {
   value = join("", [
-    "https://${local.host}/${local.tasks_topic}?template=donetick&auth=",
+    "https://${var.host}/${local.tasks_topic}?template=donetick&auth=",
     replace(replace(replace(base64encode("Bearer tk_${random_password.donetick_token.result}"), "+", "-"), "/", "_"), "/=+$/", ""),
   ])
   sensitive = true

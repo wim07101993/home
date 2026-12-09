@@ -1,3 +1,8 @@
+variable "host" {
+  type        = string
+  description = "The name Zitadel and its login is served on."
+}
+
 variable "db_network" {
   type        = string
   description = "bumba's postgres network. Zitadel reaches it as `db`."

@@ -1,3 +1,8 @@
+variable "host" {
+  type        = string
+  description = "The name immich is served on."
+}
+
 # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
 variable "image_tag" {
   type        = string
@@ -51,12 +56,6 @@ variable "db_data_path" {
   default = "/docker-volumes/immich/postgres"
 }
 
-# The org this project lives in. Passed from ../../zitadel, which owns the org
-# objects -- those are instance-level and not part of any one service.
-variable "zitadel_org_id" {
-  type = string
-}
-
 variable "superuser_password" {
   type      = string
   sensitive = true
@@ -65,7 +64,7 @@ variable "superuser_password" {
     postgres superuser password on immich's own cluster.
 
     SUPPLIED at the root, as var.immich_pg_superuser_password. It cannot live in
-    this module and cannot be generated: ../../../providers.tf configures the
+    this module and cannot be generated: ../../../environments/production/providers.tf configures the
     postgresql alias at mindy:5434 with it, provider config must resolve at plan
     time, and reading it from this module would be a cycle -- the provider would
     depend on the module that depends on the provider.

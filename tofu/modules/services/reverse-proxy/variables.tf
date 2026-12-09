@@ -54,3 +54,12 @@ variable "listen_address" {
   default     = null
   description = "The host address the ports are published on. Unset: every IPv4 and IPv6 address."
 }
+
+variable "tls_passthrough" {
+  type = map(object({
+    host_regexp = string
+    address     = string
+  }))
+  default     = {}
+  description = "HTTPS for these hosts, still encrypted, to another traefik at `address` (host:port), which has their certificates. The client's address goes along in a PROXY protocol v2 header."
+}

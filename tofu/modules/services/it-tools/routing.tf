@@ -1,10 +1,9 @@
-# it-tools.wvl.app.
 output "traefik" {
   value = {
     network = docker_network.traefik.name
     routers = {
       "it-tools" = {
-        rule    = "Host(`it-tools.wvl.app`)"
+        rule    = "Host(`${var.host}`)"
         service = "it-tools"
       }
     }

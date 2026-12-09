@@ -1,3 +1,9 @@
+variable "name_prefix" {
+  type        = string
+  default     = ""
+  description = "Put before the container and network names, so two environments can share a host."
+}
+
 variable "network_alias" {
   type        = string
   default     = "db"
@@ -32,4 +38,10 @@ variable "host_ip" {
 variable "clients" {
   type        = set(string)
   description = "The services that use this postgres. Each gets its own network to it, from the network_names output."
+}
+
+variable "data_volume" {
+  type        = string
+  default     = null
+  description = "A docker volume for the cluster, instead of /docker-volumes/db/data on the host."
 }

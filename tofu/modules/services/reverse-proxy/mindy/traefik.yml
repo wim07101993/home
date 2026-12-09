@@ -14,9 +14,9 @@ log:
 api:
   dashboard: true
 
-# Plain HTTP, published only on mindy's private address (tofu/mindy.tf).
-# The internet reaches these sites through bumba's traefik, which terminates
-# TLS and forwards them here.
+# Plain HTTP, published only on mindy's private address
+# (tofu/environments/production/mindy.tf). The internet reaches these sites
+# through bumba's traefik, which terminates TLS and forwards them here.
 entryPoints:
   web:
     address: ":80"

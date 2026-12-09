@@ -9,7 +9,7 @@ resource "docker_container" "this" {
   restart = "unless-stopped"
 
   env = [
-    "HOMEPAGE_ALLOWED_HOSTS=wvl.app,homepage.wvl.app,100.127.106.121:3001",
+    "HOMEPAGE_ALLOWED_HOSTS=${var.host},${var.tailscale_ip}:${var.host_port}",
     "LOG_TARGETS=stdout",
   ]
 
@@ -27,11 +27,11 @@ resource "docker_container" "this" {
   }
 
   dynamic "upload" {
-    for_each = fileset("${path.module}/config", "*")
+    for_each = fileset(var.config_dir, "*")
     content {
       file        = "/app/config/${upload.value}"
-      source      = "${path.module}/config/${upload.value}"
-      source_hash = filesha256("${path.module}/config/${upload.value}")
+      source      = "${var.config_dir}/${upload.value}"
+      source_hash = filesha256("${var.config_dir}/${upload.value}")
     }
   }
 

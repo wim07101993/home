@@ -23,9 +23,9 @@ resource "docker_container" "this" {
       "sslmode=disable",
     ])}",
 
-    # Over the internet, like any other client: keuken.wvl.app is mindy's
+    # Over the internet, like any other client: KitchenOwl's host is mindy's
     # traefik.
-    "BANKI_KITCHENOWL_URL=https://keuken.wvl.app",
+    "BANKI_KITCHENOWL_URL=${var.kitchenowl_url}",
     "BANKI_KITCHENOWL_TOKEN=${var.kitchenowl_token}",
   ]
 

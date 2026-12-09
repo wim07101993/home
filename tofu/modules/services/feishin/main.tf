@@ -17,7 +17,7 @@ resource "docker_container" "this" {
     # Pinned to navidrome, so users enter only a username and password.
     "SERVER_NAME=music",
     "SERVER_TYPE=navidrome",
-    "SERVER_URL=https://music.wvl.app",
+    "SERVER_URL=https://${var.host}",
     "SERVER_LOCK=true",
 
     # On by default: usage analytics to Feishin's Umami.

@@ -3,12 +3,12 @@ output "traefik" {
     network = docker_network.traefik.name
     routers = {
       memo = {
-        rule    = "Host(`memo.wvl.app`)"
+        rule    = "Host(`${var.host}`)"
         service = "memos"
       }
     }
     services = {
-      memos = { loadBalancer = { servers = [{ url = "http://memos:5230" }] } }
+      memos = { loadBalancer = { servers = [{ url = "http://${var.name_prefix}memos:5230" }] } }
     }
   }
 }

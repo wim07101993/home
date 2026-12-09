@@ -16,3 +16,8 @@ variable "kitchenowl_token" {
   sensitive   = true
   description = "A long-lived KitchenOwl token, from Settings > Sessions. Expenses are created as its user."
 }
+
+variable "kitchenowl_url" {
+  type        = string
+  description = "KitchenOwl's address on the internet."
+}

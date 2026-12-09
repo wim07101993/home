@@ -1,3 +1,13 @@
+variable "oidc" {
+  type = object({
+    discovery_url = string
+    client_id     = string
+    client_secret = string
+  })
+  sensitive   = true
+  description = "Home Assistant's client, and the issuer's openid-configuration."
+}
+
 variable "serial_device" {
   type        = string
   default     = "/dev/ttyUSB0"
@@ -12,19 +22,13 @@ variable "serial_device" {
   EOT
 }
 
-variable "zitadel_org_id" {
-  type        = string
-  description = "The zitadel org that owns the `home` project. From module.zitadel."
-}
-
 variable "tailscale_ip" {
   type        = string
   description = <<-EOT
     plop's tailnet address.
 
-    Used in two places that must agree: the OIDC redirect URI, and the
-    `trusted_ips` CIDR that exempts a network from `block_login`. Spelling it
-    once is what stops those drifting.
+    The `trusted_ips` CIDR that exempts a network from `block_login`. The
+    OIDC redirect URIs, registered with the issuer, must use the same address.
   EOT
 }
 

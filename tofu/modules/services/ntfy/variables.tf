@@ -1,3 +1,8 @@
+variable "host" {
+  type        = string
+  description = "The name ntfy is served on."
+}
+
 variable "data_path" {
   type        = string
   default     = "/docker-volumes/ntfy/data"

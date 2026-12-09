@@ -4,43 +4,58 @@ resource "docker_image" "this" {
 }
 
 resource "docker_container" "this" {
-  name    = "gatus"
+  name    = "${var.name_prefix}gatus"
   image   = docker_image.this.image_id
   restart = "unless-stopped"
+
+  must_run = var.must_run
 
   memory      = 256
   memory_swap = 512
 
-  # Running as root, gatus pings over a raw socket: the icmp:// endpoints in
-  # config.yaml need NET_RAW.
+  # Running as root, gatus pings over a raw socket: icmp:// endpoints in
+  # var.config need NET_RAW.
   capabilities {
     drop = ["ALL"]
     add  = ["CAP_NET_RAW"]
   }
   security_opts = ["no-new-privileges:true"]
 
-  env = [
-    "GATUS_OIDC_CLIENT_ID=${zitadel_application_oidc.this.client_id}",
-    "GATUS_OIDC_CLIENT_SECRET=${zitadel_application_oidc.this.client_secret}",
-    "GATUS_SMTP_USERNAME=${mailgun_domain_credential.smtp.login}@${var.mail_domain}",
-    "GATUS_SMTP_PASSWORD=${random_password.smtp.result}",
-    "GATUS_NTFY_URL=${var.ntfy.url}",
-    "GATUS_NTFY_TOPIC=${var.ntfy.topic}",
-    "GATUS_NTFY_TOKEN=${var.ntfy_token}",
-  ]
+  # What var.config refers to as ${GATUS_...}.
+  env = concat(
+    [
+      "GATUS_OIDC_CLIENT_ID=${var.oidc.client_id}",
+      "GATUS_OIDC_CLIENT_SECRET=${var.oidc.client_secret}",
+    ],
+    var.smtp == null ? [] : [
+      "GATUS_SMTP_USERNAME=${var.smtp.username}",
+      "GATUS_SMTP_PASSWORD=${var.smtp.password}",
+    ],
+    var.ntfy == null ? [] : [
+      "GATUS_NTFY_URL=${var.ntfy.url}",
+      "GATUS_NTFY_TOPIC=${var.ntfy.topic}",
+      "GATUS_NTFY_TOKEN=${var.ntfy_token}",
+    ],
+  )
 
   # Reached by traefik over the shared network, and directly over tailscale so
   # the dashboard survives traefik being down. See var.tailscale_ip.
-  ports {
-    internal = 8080
-    external = var.host_port
-    ip       = var.tailscale_ip
+  dynamic "ports" {
+    for_each = var.host_port == null ? [] : [var.host_port]
+    content {
+      internal = 8080
+      external = ports.value
+      ip       = var.tailscale_ip
+    }
   }
 
-  mounts {
-    type   = "bind"
-    source = var.data_path
-    target = "/data"
+  dynamic "mounts" {
+    for_each = var.data_path == null ? [] : [var.data_path]
+    content {
+      type   = "bind"
+      source = mounts.value
+      target = "/data"
+    }
   }
 
   networks_advanced {
@@ -48,8 +63,11 @@ resource "docker_container" "this" {
     aliases = ["gatus"]
   }
 
-  networks_advanced {
-    name = var.ntfy.network
+  dynamic "networks_advanced" {
+    for_each = var.ntfy == null ? [] : [var.ntfy.network]
+    content {
+      name = networks_advanced.value
+    }
   }
 
   # Gatus reads /config/config.yaml. Uploaded rather than bind-mounted: a bound
@@ -59,13 +77,13 @@ resource "docker_container" "this" {
   # costs a few seconds and keeps history in the bind-mounted database.
   upload {
     file    = "/config/config.yaml"
-    content = file("${path.module}/config.yaml")
+    content = var.config
   }
 }
 
 # Shared with traefik and nothing else.
 resource "docker_network" "traefik" {
-  name       = "traefik-gatus"
+  name       = "${var.name_prefix}traefik-gatus"
   driver     = "bridge"
   attachable = false
   ingress    = false

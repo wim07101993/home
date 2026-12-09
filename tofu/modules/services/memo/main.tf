@@ -4,7 +4,7 @@ resource "docker_image" "this" {
 }
 
 resource "docker_container" "this" {
-  name    = "memos"
+  name    = "${var.name_prefix}memos"
   image   = docker_image.this.image_id
   restart = "unless-stopped"
 
@@ -32,10 +32,13 @@ resource "docker_container" "this" {
   }
   security_opts = ["no-new-privileges:true"]
 
-  ports {
-    internal = 5230
-    external = var.host_port
-    ip       = var.tailscale_ip
+  dynamic "ports" {
+    for_each = var.host_port == null ? [] : [var.host_port]
+    content {
+      internal = 5230
+      external = ports.value
+      ip       = var.tailscale_ip
+    }
   }
 
   networks_advanced {
@@ -51,7 +54,7 @@ resource "docker_container" "this" {
 
 # Shared with traefik and nothing else.
 resource "docker_network" "traefik" {
-  name       = "traefik-memos"
+  name       = "${var.name_prefix}traefik-memos"
   driver     = "bridge"
   attachable = false
   ingress    = false

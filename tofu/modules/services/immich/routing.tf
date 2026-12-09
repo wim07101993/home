@@ -1,12 +1,10 @@
-# photos.wvl.app.
-#
 # The backend is the CONTAINER port, not the host-published one.
 output "traefik" {
   value = {
     network = docker_network.traefik.name
     routers = {
       photos = {
-        rule    = "Host(`photos.wvl.app`)"
+        rule    = "Host(`${var.host}`)"
         service = "immich"
       }
     }
