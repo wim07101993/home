@@ -4,7 +4,7 @@ locals {
   plugins = {
     "navibeat-mixes" = {
       repo    = "nenadjokic/navibeat-mixes"
-      version = "v0.9.33"
+      version = "v0.9.35"
       sha256  = "9d1d465b5b9717f2b05286212d7e54b7c5c2569f45a8252b64879912907d54dd"
       # Since 0.9.20 there is a separate build for navidrome 0.64+.
       asset = "navibeat-mixes-navidrome-0.64.ndp"
