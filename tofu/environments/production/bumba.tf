@@ -55,12 +55,17 @@ module "reverse_proxy_bumba" {
     module.feishin_bumba.traefik,
   ]
 
-  # The test environment in ../test-nextgen, whose traefik on plop gets the
-  # certificates for these names itself.
+  # The test environments in ../test-*, each with a traefik of its own on plop
+  # that gets the certificates for its names itself. Each takes one name under
+  # test.wvl.app and its subdomains.
   tls_passthrough = {
-    test = {
-      host_regexp = "^.+\\.test\\.wvl\\.app$"
-      address     = "${var.plop_addr}:${local.plop_ports.test_traefik}"
+    test-nextgen = {
+      host_regexp = "^(.+\\.)?nextgen\\.test\\.wvl\\.app$"
+      address     = "${var.plop_addr}:${local.plop_ports.test_nextgen_traefik}"
+    }
+    test-cardabase = {
+      host_regexp = "^(.+\\.)?cardabase\\.test\\.wvl\\.app$"
+      address     = "${var.plop_addr}:${local.plop_ports.test_cardabase_traefik}"
     }
   }
 

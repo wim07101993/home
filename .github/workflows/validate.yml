@@ -31,3 +31,7 @@ jobs:
       # Tailscale. validate checks syntax, types and module wiring without it.
       - run: tofu -chdir=environments/production init -backend=false -input=false
       - run: tofu -chdir=environments/production validate
+      # test-cardabase, on the registry's providers too. test-nextgen is left
+      # out: it needs a local build of the zitadel provider.
+      - run: tofu -chdir=environments/test-cardabase init -backend=false -input=false
+      - run: tofu -chdir=environments/test-cardabase validate

@@ -126,8 +126,8 @@ _tofu_addr() {   # _tofu_addr plop
   export "$_addr" "TF_VAR_$1_addr=${!_addr}"
 }
 
-# plop runs this environment; bumba passes *.test.wvl.app through to it, and
-# holds the state backend.
+# plop runs this environment; bumba passes *.nextgen.test.wvl.app through to
+# it, and holds the state backend.
 for _h in plop bumba; do
   _tofu_addr "$_h" || return 1
 done

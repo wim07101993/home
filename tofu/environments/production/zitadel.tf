@@ -58,6 +58,49 @@ resource "zitadel_org" "home" {
 # once nothing references it. It is deliberately NOT adopted above: a resource
 # whose purpose is to disappear does not belong in state.
 
+# --- test environments -------------------------------------------------------
+
+# ../test-cardabase signs in here, in an org of its own. This root makes only
+# the org and the key that root manages it with; the project, its apps and its
+# users are that root's. The key's user is ORG_OWNER of this org and of no
+# other, so the test root cannot touch Home. No prevent_destroy: it holds
+# nothing but test accounts.
+resource "zitadel_org" "test_cardabase" {
+  name = "Cardabase test"
+
+  depends_on = [module.zitadel_server]
+}
+
+resource "zitadel_machine_user" "test_cardabase_tofu" {
+  org_id      = zitadel_org.test_cardabase.id
+  user_name   = "tofu"
+  name        = "tofu"
+  description = "tofu/environments/test-cardabase"
+}
+
+resource "zitadel_org_member" "test_cardabase_tofu" {
+  org_id  = zitadel_org.test_cardabase.id
+  user_id = zitadel_machine_user.test_cardabase_tofu.id
+  roles   = ["ORG_OWNER"]
+}
+
+resource "zitadel_machine_key" "test_cardabase_tofu" {
+  org_id   = zitadel_org.test_cardabase.id
+  user_id  = zitadel_machine_user.test_cardabase_tofu.id
+  key_type = "KEY_TYPE_JSON"
+}
+
+output "test_cardabase_zitadel_org_id" {
+  description = "For ../test-cardabase: the org it manages."
+  value       = zitadel_org.test_cardabase.id
+}
+
+output "test_cardabase_zitadel_key" {
+  description = "For ../test-cardabase: the JSON key it signs in to Zitadel with, as the org's owner."
+  value       = zitadel_machine_key.test_cardabase_tofu.key_details
+  sensitive   = true
+}
+
 # --- mail ------------------------------------------------------------------
 
 resource "random_password" "zitadel_smtp" {

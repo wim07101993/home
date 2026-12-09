@@ -11,7 +11,7 @@ variable "plop_addr" {
 
 variable "bumba_addr" {
   type        = string
-  description = "bumba's TAILNET address, where *.test.wvl.app arrives from. env.sh sets TF_VAR_bumba_addr."
+  description = "bumba's TAILNET address, where *.nextgen.test.wvl.app arrives from. env.sh sets TF_VAR_bumba_addr."
 }
 
 variable "nextgen_image" {

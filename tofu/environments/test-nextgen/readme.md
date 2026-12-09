@@ -39,9 +39,9 @@ introspection (see `./nextgen-project.tf`). gatus, kitchen owl and File Browser 
 restarts them.
 
 All of it runs behind a traefik of its own on plop, which holds the Let's Encrypt certificates. The names resolve to
-bumba through the `*` record at Namecheap; bumba's traefik passes all of `*.test.wvl.app` through to this one still
-encrypted (`tls_passthrough` in `../production/bumba.tf`), over the tailnet. So they are on the internet, like
-production.
+bumba through the `*` record at Namecheap; bumba's traefik passes `nextgen.test.wvl.app` and its subdomains through to
+this one still encrypted (`tls_passthrough` in `../production/bumba.tf`), over the tailnet. So they are on the internet,
+like production.
 
 Every container, network and volume name starts with `zitadel-nextgen`, so nothing collides with what
 `../production/plop.tf` runs on the same daemon. Data lives in named docker volumes, not under `/docker-volumes`: plop's

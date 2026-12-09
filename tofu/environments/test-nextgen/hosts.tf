@@ -1,10 +1,9 @@
-# Every name this environment answers on. bumba passes all of *.test.wvl.app
-# to this environment's traefik (./traefik.tf); a new name needs only a router
-# there.
+# Every name this environment answers on. bumba passes nextgen.test.wvl.app
+# and its subdomains to this environment's traefik (./traefik.tf); a new name
+# needs only a router there.
 
 locals {
-  # plop's share of the test names is all of test.wvl.app; this environment
-  # takes nextgen.test.wvl.app.
+  # Each test environment takes one name under test.wvl.app.
   domain = "nextgen.test.wvl.app"
 
   hosts = {

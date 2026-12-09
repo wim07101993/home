@@ -10,10 +10,11 @@ locals {
     arcane           = 3552
     postgres         = 5432
     banki            = 8080
-    # ../test-nextgen's traefik and postgres, in a root of its own: reserved
+    # The test environments in ../test-*, each a root of its own: reserved
     # here.
-    test_traefik  = 8443
-    test_postgres = 5433
+    test_nextgen_traefik   = 8443
+    test_nextgen_postgres  = 5433
+    test_cardabase_traefik = 8444
   }
 }
 
@@ -102,7 +103,9 @@ resource "random_password" "plop_pg_superuser" {
 }
 
 # Its own, so bank transactions stay in the house. Only on the tailnet: for
-# tofu's postgresql.plop provider and samson's databasus.
+# tofu's postgresql.plop provider and samson's databasus. ../test-cardabase
+# keeps its database here too, and creates it itself; this root only gives it
+# a network to the cluster.
 module "plop_postgres" {
   source = "../../modules/services/postgres"
 
@@ -114,7 +117,7 @@ module "plop_postgres" {
   host_ip            = var.plop_addr
   superuser_password = random_password.plop_pg_superuser.result
 
-  clients = ["banki"]
+  clients = ["banki", "test-cardabase"]
 }
 
 # Belfius exports into KitchenOwl's expenses.
