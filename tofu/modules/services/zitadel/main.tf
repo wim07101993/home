@@ -1,5 +1,5 @@
 resource "docker_image" "zitadel" {
-  name         = "ghcr.io/zitadel/zitadel:v4.21.0"
+  name         = "ghcr.io/zitadel/zitadel:v4.22.0"
   keep_locally = true
 }
 
