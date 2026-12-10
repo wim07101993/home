@@ -5,9 +5,12 @@ locals {
     "navibeat-mixes" = {
       repo    = "nenadjokic/navibeat-mixes"
       version = "v0.9.35"
-      sha256  = "9d1d465b5b9717f2b05286212d7e54b7c5c2569f45a8252b64879912907d54dd"
-      # Since 0.9.20 there is a separate build for navidrome 0.64+.
-      asset = "navibeat-mixes-navidrome-0.64.ndp"
+      sha256  = "aa2f185242dd9f3d29cef097aea5adce78c28858d03d36e7d346ef3b6af37666"
+      # The build for navidrome 0.64+. From 0.9.20 to 0.9.34 it was
+      # navibeat-mixes-navidrome-0.64.ndp; since 0.9.35 that name is the 0.63
+      # build's. Renovate bumps the version only: check the asset names and
+      # repin.
+      asset = "navibeat-mixes.ndp"
     }
   }
 }

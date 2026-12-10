@@ -2,16 +2,16 @@
 #
 # Source this, do not execute it:   . ./env.sh
 #
-# Sets what this root needs: the state passphrase and the backend's password,
-# the superuser of production's postgres on plop, the org and key it manages
-# production's Zitadel with, and plop's and bumba's tailnet addresses. All of
-# them have production's values, or come from production's outputs; they are
-# kept apart all the same, in this environment's own Bitwarden folder.
+# Sets what this root needs, all of it production's: the state passphrase and
+# the backend's password, the superuser of production's postgres on plop, the
+# org and key this root manages production's Zitadel with, and plop's and
+# bumba's tailnet addresses.
 #
-# Each secret is taken, in order, from the environment, from Bitwarden, or by
+# Each secret is found the way ../production/env.sh finds its own, in the same
+# place: from the environment, from production's Bitwarden folder, or by
 # prompting. Non-interactive -- export them beforehand:
 #
-#   TF_VAR_state_passphrase            state encryption passphrase, production's
+#   TF_VAR_state_passphrase            state encryption passphrase
 #   TOFU_STATE_DB_PASSWORD             the tofu_state role, for the BACKEND
 #   PG_CONN_STR                        overrides TOFU_STATE_DB_PASSWORD entirely
 #   TF_VAR_plop_pg_superuser_password  production's postgres on plop
@@ -20,14 +20,11 @@
 #   TF_VAR_zitadel_key                 the JSON key of that org's owner
 #   PLOP_ADDR, BUMBA_ADDR              skip the `tailscale ip` lookups
 #
-# BITWARDEN (optional). Every credential of this environment is an item in ONE
-# folder, "tofu test-cardabase" (override with TOFU_TEST_CARDABASE_BW_FOLDER),
-# and an input is found through its custom field "env", which holds the
-# variable's exact name -- as in ../production/env.sh. bw-seed.sh creates and
-# refreshes them:
-#
-#   export BW_SESSION="$(bw unlock --raw)"
-#   bash bw-seed.sh
+# BITWARDEN (optional). Production's folder, "tofu" (override with
+# TOFU_BW_FOLDER), where an item is found through its custom field "env", which
+# holds the variable's exact name. ../production/bw-seed.sh writes them; the
+# last three are tofu-generated in production, so they are there once
+# production has been applied and that script has run since.
 #
 # A missing `bw`, a locked vault or a missing item falls back to the prompt.
 # TOFU_NO_BW=1 skips Bitwarden.
@@ -55,12 +52,12 @@ _tofu_bw_init() {
   esac
   # `--search` matches substrings, so the exact name is picked out with jq.
   local _folder
-  _folder="$(bw list folders --search "${TOFU_TEST_CARDABASE_BW_FOLDER:-tofu test-cardabase}" 2>/dev/null \
-    | jq -r --arg n "${TOFU_TEST_CARDABASE_BW_FOLDER:-tofu test-cardabase}" '[.[] | select(.name==$n)][0].id // empty' 2>/dev/null)"
+  _folder="$(bw list folders --search "${TOFU_BW_FOLDER:-tofu}" 2>/dev/null \
+    | jq -r --arg n "${TOFU_BW_FOLDER:-tofu}" '[.[] | select(.name==$n)][0].id // empty' 2>/dev/null)"
   [ -n "$_folder" ] && _tofu_bw_json="$(bw list items --folderid "$_folder" 2>/dev/null)" || _tofu_bw_json=""
   if [ -z "$_tofu_bw_json" ] || [ "$_tofu_bw_json" = "[]" ]; then
-    echo "env.sh: no bitwarden folder '${TOFU_TEST_CARDABASE_BW_FOLDER:-tofu test-cardabase}' with items in it -- prompting instead." >&2
-    echo "        create it with: bash bw-seed.sh" >&2
+    echo "env.sh: no bitwarden folder '${TOFU_BW_FOLDER:-tofu}' with items in it -- prompting instead." >&2
+    echo "        create it with: bash ../production/bw-seed.sh" >&2
     return 0
   fi
   _tofu_bw_state=on
