@@ -25,7 +25,7 @@ locals {
 }
 
 resource "docker_image" "this" {
-  name         = "wim07101993/cardabase-backend:v0.1.0"
+  name         = "wim07101993/cardabase-backend:v0.1.1"
   keep_locally = true
 }
 

@@ -54,9 +54,8 @@ resource "docker_container" "traefik" {
     file = "/etc/traefik/dynamic.yaml"
     content = yamlencode({
       http = {
-        routers     = merge([for app in local.apps : app.routers]...)
-        middlewares = merge([for app in local.apps : try(app.middlewares, {})]...)
-        services    = merge([for app in local.apps : app.services]...)
+        routers  = merge([for app in local.apps : app.routers]...)
+        services = merge([for app in local.apps : app.services]...)
       }
     })
   }

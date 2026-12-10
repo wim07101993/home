@@ -13,13 +13,3 @@ output "client_id" {
   # The provider marks every client id sensitive; a public client's is not.
   value = nonsensitive(zitadel_application_oidc.app.client_id)
 }
-
-output "test_user" {
-  description = "Signs in to the app, with test_user_password."
-  value       = zitadel_human_user.test.preferred_login_name
-}
-
-output "test_user_password" {
-  value     = random_password.test_user.result
-  sensitive = true
-}

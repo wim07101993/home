@@ -13,16 +13,15 @@ its own state (`tofu_test_cardabase`): nothing here is in a production plan.
 
 And around it:
 
-| File           | Holds                                                                                                  |
-|----------------|--------------------------------------------------------------------------------------------------------|
+| File           | Holds                                                                                          |
+|----------------|------------------------------------------------------------------------------------------------|
 | `hosts.tf`     | every name above, from one domain, and the issuer                                                      |
-| `zitadel.tf`   | the cardabase project in this environment's org: the app's client, and a test user granted the project |
-| `traefik.tf`   | the traefik the names arrive at, with their certificates and routes                                    |
-| `providers.tf` | the providers and the state backend                                                                    |
-| `env.sh`       | sets what tofu needs here, from production's Bitwarden items, and plop's and bumba's addresses         |
-| `bw-seed.sh`   | writes what this root generates into its own Bitwarden folder                                          |
-| `variables.tf` | the inputs                                                                                             |
-| `outputs.tf`   | what the app is configured with, and the test user                                                     |
+| `zitadel.tf`   | the cardabase project in this environment's org, and the app's client                          |
+| `traefik.tf`   | the traefik the names arrive at, with their certificates and routes                            |
+| `providers.tf` | the providers and the state backend                                                            |
+| `env.sh`       | sets what tofu needs here, from production's Bitwarden items, and plop's and bumba's addresses |
+| `variables.tf` | the inputs                                                                                     |
+| `outputs.tf`   | what the app is configured with                                                                |
 
 What it uses of production, and where production makes it:
 
@@ -80,14 +79,6 @@ export BW_SESSION="$(bw unlock --raw)"
 bash bw-seed.sh
 ```
 
-What this root generates, the test user, goes in its own folder, `tofu test-cardabase`
-(`TOFU_TEST_CARDABASE_BW_FOLDER` overrides it), after an apply here:
-
-```bash
-. ./env.sh
-bash bw-seed.sh
-```
-
 ## Apply
 
 ```bash
@@ -106,9 +97,9 @@ Then, in the app, add a server with:
 - the issuer: `tofu output issuer`
 - the client id: `tofu output client_id`
 
-and sign in as `tofu output test_user`, with `tofu output -raw test_user_password` or the "test-cardabase test user"
-item. Only users granted the project sign in: everyone who can, shares the same cards. Others in the org get a grant
-on the `cardabase` project, with the role `user`.
+This root makes no users. Add them by hand in the `Cardabase test` org in production's Zitadel, and grant them the
+`cardabase` project with the role `user`: only users granted the project sign in, and everyone who can, shares the same
+cards.
 
 ## Taking it down
 
@@ -122,4 +113,5 @@ psql "host=$PLOP_ADDR user=postgres dbname=postgres sslmode=disable" \
   -c 'DROP DATABASE test_cardabase_cardabase' -c 'DROP ROLE test_cardabase_cardabase'
 ```
 
-The org stays in production's Zitadel, with nothing in it but the key's user, until `../production/zitadel.tf` drops it.
+The org stays in production's Zitadel, with the key's user and the users added by hand, until `../production/zitadel.tf`
+drops it.
