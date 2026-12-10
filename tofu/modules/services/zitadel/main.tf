@@ -4,7 +4,7 @@ resource "docker_image" "zitadel" {
 }
 
 resource "docker_image" "login" {
-  name         = "ghcr.io/zitadel/zitadel-login:v4.21.0"
+  name         = "ghcr.io/zitadel/zitadel-login:v4.22.0"
   keep_locally = true
 }
 
