@@ -66,13 +66,13 @@ ITEMS=(
   "tofu state db|tofu_state||TOFU_STATE_DB_PASSWORD||the state BACKEND's role, on bumba's postgres"
   "tofu state passphrase|||TF_VAR_state_passphrase||encrypts tofu's state and plans, 16+ chars"
   "bumba postgres superuser|postgres||TF_VAR_bumba_pg_superuser_password||bumba's cluster; also /docker-volumes/db/db_password.txt there"
-  "mindy immich postgres superuser|postgres||TF_VAR_immich_pg_superuser_password||immich's own cluster, mindy:5434"
   "mailgun api key|||TF_VAR_mailgun_api_key||mints every SMTP credential"
   "plop banki kitchenowl token|||TF_VAR_banki_kitchenowl_token||KitchenOwl long-lived token banki imports with"
 
   # --- generated --------------------------------------------------------------
   "mindy postgres superuser|postgres|||:mindy_pg_superuser|mindy's cluster; its container re-applies it on every start"
   "plop postgres superuser|postgres||TF_VAR_plop_pg_superuser_password|:plop_pg_superuser|banki's cluster; its container re-applies it on every start. test-cardabase creates its database in it"
+  "mindy immich postgres superuser|postgres|||:immich_pg_superuser|immich's own cluster, mindy:5434; its container re-applies it on every start"
   "mindy immich db|immich|||module.immich:db|immich's own role in its cluster"
   "bumba zitadel masterkey||||module.zitadel_server:masterkey|encrypts zitadel's data -- IRREPLACEABLE"
   "bumba zitadel test-cardabase org|||TF_VAR_zitadel_org_id|:zitadel_org.test_cardabase.id|the org ../test-cardabase manages"

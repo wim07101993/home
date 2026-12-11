@@ -100,7 +100,6 @@ jobs:
           HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
           TF_VAR_state_passphrase: ${{ secrets.TF_VAR_STATE_PASSPHRASE }}
           TF_VAR_bumba_pg_superuser_password: ${{ secrets.TF_VAR_BUMBA_PG_SUPERUSER_PASSWORD }}
-          TF_VAR_immich_pg_superuser_password: ${{ secrets.TF_VAR_IMMICH_PG_SUPERUSER_PASSWORD }}
           TF_VAR_mailgun_api_key: ${{ secrets.TF_VAR_MAILGUN_API_KEY }}
           TF_VAR_banki_kitchenowl_token: ${{ secrets.TF_VAR_BANKI_KITCHENOWL_TOKEN }}
           TOFU_STATE_DB_PASSWORD: ${{ secrets.TOFU_STATE_DB_PASSWORD }}
