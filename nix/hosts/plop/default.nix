@@ -139,7 +139,9 @@
   # The runner declares its labels to Forgejo only when it starts. If it
   # started while this was still retrying, that declaration failed and no job
   # matches it (2026-12-11, the first deploy), so a runner that is already up
-  # is restarted once this succeeds.
+  # is restarted once this succeeds. --no-block: the restart waits for this
+  # unit to finish, so waiting for the restart here deadlocks (it hung a
+  # switch on 2026-12-11).
   systemd.services.forgejo-runner-register = {
     description = "Register plop's Forgejo runner with the forgejo container";
     wantedBy = [ "forgejo-runner-plop.service" ];
@@ -164,7 +166,7 @@
       fi
       docker exec -i forgejo forgejo forgejo-cli actions register \
         --name plop --scope wim/home --keep-labels --secret-stdin < "$token"
-      systemctl try-restart forgejo-runner-plop.service
+      systemctl --no-block try-restart forgejo-runner-plop.service
     '';
   };
 
