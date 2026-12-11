@@ -135,6 +135,11 @@
   # and never leave plop. Registering is idempotent, so it runs before every
   # start of the runner. It needs tofu's forgejo container, and retries until
   # that is up.
+  #
+  # The runner declares its labels to Forgejo only when it starts. If it
+  # started while this was still retrying, that declaration failed and no job
+  # matches it (2026-12-11, the first deploy), so a runner that is already up
+  # is restarted once this succeeds.
   systemd.services.forgejo-runner-register = {
     description = "Register plop's Forgejo runner with the forgejo container";
     wantedBy = [ "forgejo-runner-plop.service" ];
@@ -158,7 +163,8 @@
         mv "$token.new" "$token"
       fi
       docker exec -i forgejo forgejo forgejo-cli actions register \
-        --name plop --scope wim/home --secret-stdin < "$token"
+        --name plop --scope wim/home --keep-labels --secret-stdin < "$token"
+      systemctl try-restart forgejo-runner-plop.service
     '';
   };
 

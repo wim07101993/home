@@ -84,7 +84,7 @@ jobs:
             fi
           done
           if ! git cat-file -e "$rev^{commit}" 2>/dev/null; then
-            echo "the mirror does not have $rev (yet): sync it, then run this again" | tee -a "$RUNNER_TEMP/refused"
+            echo "the mirror does not have $rev, which the hosts run: is the mirror behind, or are the hosts' clones on a branch that is gone?" | tee -a "$RUNNER_TEMP/refused"
             exit 1
           fi
           git checkout --detach "$rev"
