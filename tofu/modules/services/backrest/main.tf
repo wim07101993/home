@@ -31,7 +31,7 @@ locals {
 }
 
 resource "docker_image" "this" {
-  name         = "garethgeorge/backrest:v1.14.1"
+  name         = "garethgeorge/backrest:v1.15.0"
   keep_locally = true
 }
 
