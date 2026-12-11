@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   imports = [
@@ -103,9 +103,7 @@
   # On the host and not in a container: tofu needs the tailnet, which docker.nix
   # closes to containers. Jobs run as the service's DynamicUser.
   #
-  # Registered offline, scoped to the mirror. The uuid is the first 16
-  # characters of the secret, hex-encoded; the whole secret is the token, in
-  # /etc/forgejo-runner/token (root, 0400), which is not in this repo.
+  # Registered by forgejo-runner-register below, scoped to the mirror.
   services.forgejo-runner.instances.plop = {
     enable = true;
     settings = {
@@ -115,7 +113,7 @@
         uuid = "63323865-6234-6666-6337-356535316337";
       };
     };
-    secrets.server.connections.forgejo.token_url = "/etc/forgejo-runner/token";
+    secrets.server.connections.forgejo.token_url = "/var/lib/forgejo-runner-register/token";
     hostPackages = with pkgs; [
       bash
       coreutils
@@ -130,6 +128,38 @@
       openssh
       unzip
     ];
+  };
+
+  # The runner's secret is 40 hex characters. The first 16 name the runner:
+  # hex-encoded, they are the uuid above. The other 24 are generated here once
+  # and never leave plop. Registering is idempotent, so it runs before every
+  # start of the runner. It needs tofu's forgejo container, and retries until
+  # that is up.
+  systemd.services.forgejo-runner-register = {
+    description = "Register plop's Forgejo runner with the forgejo container";
+    wantedBy = [ "forgejo-runner-plop.service" ];
+    before = [ "forgejo-runner-plop.service" ];
+    requires = [ "docker.service" ];
+    after = [ "docker.service" ];
+    path = [ config.virtualisation.docker.package pkgs.coreutils ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      StateDirectory = "forgejo-runner-register";
+      StateDirectoryMode = "0700";
+      Restart = "on-failure";
+      RestartSec = 30;
+    };
+    script = ''
+      token=/var/lib/forgejo-runner-register/token
+      if [ ! -s "$token" ]; then
+        umask 077
+        printf 'c28eb4ffc75e51c7%s' "$(head -c12 /dev/urandom | od -An -tx1 | tr -d ' \n')" > "$token.new"
+        mv "$token.new" "$token"
+      fi
+      docker exec -i forgejo forgejo forgejo-cli actions register \
+        --name plop --scope wim/home --secret-stdin < "$token"
+    '';
   };
 
   # tofu's matterjs-server runs as this account instead of the image's uid
