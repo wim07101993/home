@@ -28,3 +28,11 @@ environment:
 
 If any secrets were added/modified, also run `./bw-seed.sh` to ensure they are stored in Bitwarden as well. When adding
 secrets, it is necessary to add those in the `bw-seed.sh` script as well.
+
+### Daily apply
+
+Every day at 05:30 Brussels time, the Forgejo mirror applies this root by itself (`.forgejo/workflows/tofu-apply.yml`,
+on plop's runner). It applies the commit the hosts run after their 04:45 NixOS update. It refuses plans that replace or
+destroy anything other than a container or image, or that replace a postgres, or both AdGuard Homes. Those wait for a
+manual apply. ntfy's alerts topic reports every apply and every refusal. A new secret also needs a Forgejo secret of
+the same name (upper case) on the mirror, and a line in the workflow.

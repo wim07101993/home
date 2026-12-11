@@ -31,6 +31,11 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAQmx9cM9f22KlG3CUbS4jh1/ZaEZTj4LsyV7gCP8TOQ framework"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFYGGYC2DXgPCHbL9538uFbqM+VcTF9XFNVBtkQuwgQN tux"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEmgQGxhIEGLIjkElK585yRKV+MlSFKhmHramOlzJC65 soundbox"
+
+      # The daily tofu apply (.forgejo/workflows/tofu-apply.yml), for the
+      # docker provider. Docker is root, so this key is too; it is only good
+      # from plop's tailnet address. The private half is a Forgejo secret.
+      ''restrict,from="100.117.36.52" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFOus9s7RaOL+yffSkTYsgUaE1vryqu8S6O6FSMIMBTP forgejo-runner@plop''
     ];
   };
 

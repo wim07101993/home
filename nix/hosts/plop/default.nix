@@ -99,6 +99,39 @@
     "d /docker-volumes/db/data 0700 165606 165606 -"
   ];
 
+  # Forgejo Actions, for the daily tofu apply (.forgejo/workflows/tofu-apply.yml).
+  # On the host and not in a container: tofu needs the tailnet, which docker.nix
+  # closes to containers. Jobs run as the service's DynamicUser.
+  #
+  # Registered offline, scoped to the mirror. The uuid is the first 16
+  # characters of the secret, hex-encoded; the whole secret is the token, in
+  # /etc/forgejo-runner/token (root, 0400), which is not in this repo.
+  services.forgejo-runner.instances.plop = {
+    enable = true;
+    settings = {
+      runner.labels = [ "native:host" ];
+      server.connections.forgejo = {
+        url = "http://100.117.36.52:3001/";
+        uuid = "63323865-6234-6666-6337-356535316337";
+      };
+    };
+    secrets.server.connections.forgejo.token_url = "/etc/forgejo-runner/token";
+    hostPackages = with pkgs; [
+      bash
+      coreutils
+      curl
+      gawk
+      gnugrep
+      gnused
+      gnutar
+      gzip
+      jq
+      nodejs
+      openssh
+      unzip
+    ];
+  };
+
   # tofu's matterjs-server runs as this account instead of the image's uid
   # 1000, which is wim here.
   users.users.matter = {

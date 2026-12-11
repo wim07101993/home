@@ -16,6 +16,11 @@ output "samson_token" {
   sensitive = true
 }
 
+output "forgejo_token" {
+  value     = "tk_${random_password.forgejo_token.result}"
+  sensitive = true
+}
+
 output "gatus_token" {
   value     = "tk_${random_password.gatus_token.result}"
   sensitive = true

@@ -36,3 +36,15 @@ resource "random_password" "samson_token" {
   special = false
   upper   = false
 }
+
+# The daily tofu apply on plop's Forgejo runner, reporting what it did.
+resource "random_password" "forgejo" {
+  length  = 32
+  special = false
+}
+
+resource "random_password" "forgejo_token" {
+  length  = 29
+  special = false
+  upper   = false
+}
