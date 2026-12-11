@@ -1,0 +1,184 @@
+name: tofu-apply
+
+# Applies tofu/environments/production every morning on the Forgejo mirror,
+# with plop's runner (nix/hosts/plop). GitHub does not read .forgejo/, and
+# Forgejo reads only .forgejo/workflows once it exists, so neither runs the
+# other's workflows.
+#
+# It applies the commit the four hosts run, not the mirror's newest, and runs
+# after their 04:45 home-update (nix/modules/auto-update.nix): a change's NixOS
+# half is then always in place before its tofu half.
+#
+# Plans it cannot apply safely unattended are refused, not applied; the run
+# fails and ntfy's alerts topic says why. Apply those by hand.
+
+on:
+  schedule:
+    - cron: "30 5 * * *"
+      timezone: Europe/Brussels
+  workflow_dispatch:
+    inputs:
+      dryRun:
+        description: "Plan and check only, apply nothing"
+        type: boolean
+        default: true
+
+jobs:
+  apply:
+    runs-on: native
+    timeout-minutes: 60
+    env:
+      # env.sh takes these instead of asking tailscale.
+      BUMBA_ADDR: 100.104.241.49
+      MINDY_ADDR: 100.127.106.121
+      SAMSON_ADDR: 100.71.248.106
+      PLOP_ADDR: 100.117.36.52
+      TOFU_NO_BW: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The docker provider reaches each host as wim over SSH. ssh finds ~ in
+      # passwd, not $HOME, and the runner's DynamicUser has no home of its own,
+      # so the key and the known hosts are passed by a wrapper on PATH.
+      - name: SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          dir="${RUNNER_TEMP:?}/ssh"
+          mkdir -p "$dir/bin"
+          (umask 077 && printf '%s\n' "$SSH_PRIVATE_KEY" > "$dir/id_ed25519")
+          cat > "$dir/known_hosts" <<'EOF'
+          100.104.241.49 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJrNUS3f2rSJU2f0fKWkFwTRLlSY8mEL4+/xtSVUfeGI
+          100.127.106.121 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFdbiuz3PhJVs6p1lGSknyh8t8XP7K1q8h6gD71Yh+ke
+          100.71.248.106 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICW5iLSafeLqfCsU14bGd7P1f0ohx8Nn81BoP4XYANwz
+          100.117.36.52 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGOPFm2PXghmKAq4z8TxnCiX3CTOZEUSBXfGkTI7dTEV
+          EOF
+          cat > "$dir/bin/ssh" <<EOF
+          #!/bin/sh
+          exec $(command -v ssh) -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=$dir/known_hosts \
+            -o IdentitiesOnly=yes -o IdentityFile=$dir/id_ed25519 "\$@"
+          EOF
+          chmod +x "$dir/bin/ssh"
+          echo "$dir/bin" >> "$GITHUB_PATH"
+
+      # A host whose home-update failed, or that runs a branch, stops the
+      # apply: its tofu half would land without its NixOS half.
+      - name: Check out the commit the hosts run
+        run: |
+          rev=""
+          for host in bumba mindy samson plop; do
+            addr_var="${host^^}_ADDR"
+            host_rev=$(ssh "wim@${!addr_var}" nixos-version --json | jq -r '.configurationRevision // "none"')
+            echo "$host runs $host_rev"
+            if [ -z "$rev" ]; then
+              rev=$host_rev
+            elif [ "$host_rev" != "$rev" ]; then
+              echo "the hosts run different commits; see the log" | tee -a "$RUNNER_TEMP/refused"
+              exit 1
+            fi
+          done
+          if ! git cat-file -e "$rev^{commit}" 2>/dev/null; then
+            echo "the mirror does not have $rev (yet): sync it, then run this again" | tee -a "$RUNNER_TEMP/refused"
+            exit 1
+          fi
+          git checkout --detach "$rev"
+
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: v1.13.11 # as in .github/workflows/validate.yml
+          tofu_wrapper: false
+
+      - name: Plan and apply
+        working-directory: tofu/environments/production
+        env:
+          HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
+          TF_VAR_state_passphrase: ${{ secrets.TF_VAR_STATE_PASSPHRASE }}
+          TF_VAR_bumba_pg_superuser_password: ${{ secrets.TF_VAR_BUMBA_PG_SUPERUSER_PASSWORD }}
+          TF_VAR_mailgun_api_key: ${{ secrets.TF_VAR_MAILGUN_API_KEY }}
+          TF_VAR_banki_kitchenowl_token: ${{ secrets.TF_VAR_BANKI_KITCHENOWL_TOKEN }}
+          TOFU_STATE_DB_PASSWORD: ${{ secrets.TOFU_STATE_DB_PASSWORD }}
+          DRY_RUN: ${{ inputs.dryRun }}
+        run: |
+          . ./env.sh
+          tofu init -input=false -lockfile=readonly
+
+          status=0
+          tofu plan -input=false -lock-timeout=10m -detailed-exitcode -out=tfplan || status=$?
+          case $status in
+            0) echo "No changes."; exit 0 ;;
+            2) ;;
+            *) exit "$status" ;;
+          esac
+
+          # Unattended, only containers and images may be replaced or
+          # destroyed, and not all of them:
+          #   - postgres: bumba's is the state backend, and replacing it
+          #     mid-apply loses every state write after it. mindy's leaves
+          #     memos on a dead connection.
+          #   - AdGuard: both at once leaves both houses' DNS down while the
+          #     new images are pulled. Version bumps are staggered for this
+          #     (adguard.tf); anything else replacing both goes by hand.
+          # The plan's JSON holds secrets in the clear: only addresses leave jq.
+          tofu show -json tfplan | jq -r '
+            [.resource_changes[]
+              | select(.mode == "managed" and (.change.actions | index("delete")))] as $removed
+            | ($removed[]
+                | select(.type != "docker_container" and .type != "docker_image")
+                | "\(.address): \(.change.actions | join("+")), and it is not a container or image"),
+              ($removed[]
+                | select((.module_address // "") | test("^module\\.(postgres_bumba|mindy_postgres|plop_postgres)(\\.|$)"))
+                | "\(.address): \(.change.actions | join("+")), and it is a database"),
+              (if [$removed[]
+                    | select(.type == "docker_container")
+                    | .module_address // ""
+                    | select(. == "module.adguard_home" or . == "module.adguard_home_samson")]
+                  | unique | length == 2
+               then "both AdGuard Home containers are replaced" else empty end)
+          ' > "$RUNNER_TEMP/refused"
+          if [ -s "$RUNNER_TEMP/refused" ]; then
+            echo "::error::not applying, apply by hand:"
+            cat "$RUNNER_TEMP/refused"
+            exit 1
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: not applying."
+            exit 0
+          fi
+
+          tofu show -json tfplan | jq -r '
+            .resource_changes[]
+            | select(.mode == "managed" and .change.actions != ["no-op"])
+            | "\(.change.actions | join("+")) \(.address)"
+          ' > "$RUNNER_TEMP/applied"
+          tofu apply -input=false -lock-timeout=10m tfplan
+
+      - name: Report to ntfy
+        if: always()
+        env:
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+        run: |
+          publish() {   # publish TITLE PRIORITY FILE
+            curl -fsS -o /dev/null \
+              -H "Authorization: Bearer $NTFY_TOKEN" \
+              -H "Title: $1" -H "Priority: $2" -H "Tags: tofu" -H "Click: $RUN_URL" \
+              --data-binary "@$3" https://ntfy.wvl.app/alerts
+          }
+          if [ "$JOB_STATUS" != "success" ]; then
+            [ -s "$RUNNER_TEMP/refused" ] || echo "See the run's log." > "$RUNNER_TEMP/refused"
+            publish "tofu apply did not run or failed" high "$RUNNER_TEMP/refused"
+          elif [ -s "$RUNNER_TEMP/applied" ]; then
+            publish "tofu applied" low "$RUNNER_TEMP/applied"
+          fi
+
+      - name: Clean up
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/ssh" "$RUNNER_TEMP/refused" "$RUNNER_TEMP/applied" tofu/environments/production/tfplan

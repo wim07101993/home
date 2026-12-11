@@ -219,6 +219,12 @@ output "samson_ntfy_token" {
   sensitive   = true
 }
 
+output "forgejo_ntfy_token" {
+  description = "Publisher token for ntfy's alerts topic, used by .forgejo/workflows/tofu-apply.yml. A Forgejo secret, NTFY_TOKEN: `tofu output -raw forgejo_ntfy_token`."
+  value       = module.ntfy.forgejo_token
+  sensitive   = true
+}
+
 output "traefik_bumba_password" {
   value     = module.reverse_proxy_bumba.dashboard_password
   sensitive = true

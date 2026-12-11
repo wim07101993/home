@@ -20,7 +20,6 @@
 #   HCLOUD_TOKEN                  Hetzner Cloud API token
 #   TF_VAR_state_passphrase       state encryption passphrase, 16+ chars
 #   TF_VAR_bumba_pg_superuser_password        postgres superuser password on bumba
-#   TF_VAR_immich_pg_superuser_password ... and on immich's own postgres, :5434
 #   TF_VAR_mailgun_api_key        Mailgun API key (mints SMTP credentials)
 #   TF_VAR_banki_kitchenowl_token KitchenOwl token banki imports with
 #   TOFU_STATE_DB_PASSWORD        the tofu_state role, for the BACKEND
@@ -198,14 +197,9 @@ _tofu_need TF_VAR_state_passphrase "OpenTofu state encryption passphrase" || ret
 
 _tofu_need TF_VAR_bumba_pg_superuser_password "postgres SUPERUSER password on bumba" || return 1
 
-# mindy's and plop's superuser passwords are not here: tofu generates them --
-# random_password.mindy_pg_superuser and .plop_pg_superuser -- and their
-# containers re-apply them on every start.
-
-# immich runs its OWN postgres on mindy:5434. Unlike bumba's, this value is
-# ENFORCED: the container re-applies it on every start. Rotating it takes two
-# applies -- see immich_pg_superuser_password in mindy.tf.
-_tofu_need TF_VAR_immich_pg_superuser_password "postgres SUPERUSER password on IMMICH'S postgres (mindy:5434)" || return 1
+# mindy's, plop's and immich's superuser passwords are not here: tofu
+# generates them -- random_password.mindy_pg_superuser, .plop_pg_superuser and
+# .immich_pg_superuser -- and their containers re-apply them on every start.
 
 # Backrest's repository password is NOT here. tofu generates it -- see
 # random_password.backrest_repository in estate.tf -- so there is nothing to type.

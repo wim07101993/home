@@ -231,6 +231,20 @@ module "kitchen_owl" {
   depends_on = [module.mindy_postgres]
 }
 
+# immich's own cluster's superuser, on mindy:5434. Its container re-applies it
+# on every start. Imported on 2026-12-11 from what used to be an input,
+# TF_VAR_immich_pg_superuser_password, and kept: the import recorded that
+# value's own length and characters, and without ignore_changes the
+# difference with the two below would generate a new one.
+resource "random_password" "immich_pg_superuser" {
+  length  = 32
+  special = false
+
+  lifecycle {
+    ignore_changes = [length, special]
+  }
+}
+
 module "immich" {
   source = "../../modules/services/immich"
 
@@ -241,7 +255,7 @@ module "immich" {
 
   host = local.hosts.photos
 
-  superuser_password = var.immich_pg_superuser_password
+  superuser_password = random_password.immich_pg_superuser.result
 
   tailscale_ip = var.mindy_addr
   host_port    = local.mindy_ports.immich
@@ -286,11 +300,6 @@ module "backrest_mindy" {
 variable "mindy_addr" {
   type        = string
   description = "mindy's TAILNET address."
-}
-
-variable "immich_pg_superuser_password" {
-  type      = string
-  sensitive = true
 }
 
 # --- outputs --------------------------------------------------------------

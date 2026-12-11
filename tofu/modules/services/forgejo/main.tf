@@ -35,8 +35,10 @@ resource "docker_container" "this" {
     "FORGEJO__server__START_SSH_SERVER=false",
     "FORGEJO__service__DISABLE_REGISTRATION=true",
 
-    # No runner anywhere.
-    "FORGEJO__actions__ENABLED=false",
+    # The runner is NixOS's, on plop (nix/hosts/plop). Short `uses:` resolve
+    # on GitHub, as they do in .github/workflows, so Renovate reads both alike.
+    "FORGEJO__actions__ENABLED=true",
+    "FORGEJO__actions__DEFAULT_ACTIONS_URL=https://github.com",
   ]
 
   command = ["sh", "-c", file("${path.module}/start.sh")]
