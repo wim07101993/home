@@ -8,7 +8,7 @@
 # passthrough, one name at a time.
 
 resource "docker_image" "traefik" {
-  name         = "traefik:v3.8.1"
+  name         = "traefik:v3.8.2"
   keep_locally = true
 }
 
