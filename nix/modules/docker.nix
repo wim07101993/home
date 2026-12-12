@@ -55,6 +55,18 @@ in
         # in tofu. Files under /docker-volumes must be owned by the shifted ids;
         # see ../README.md.
         userns-remap = "dockremap";
+
+        # Docker's default pools are 172.17-31 as /16s and then 192.168.0.0/16
+        # as /20s. plop's test environments used up the first 15 networks, and
+        # the next one took 192.168.0.0/20 (2026-12-08). That covers the Shelly
+        # devices' 192.168.1.0/24 behind the router, so the host routed their
+        # traffic into a bridge and Home Assistant lost them. /24s from
+        # 172.16.0.0/12 give 4096 networks, clear of the LAN, that subnet and
+        # Hetzner's 10.10.0.0/16. Docker uses this only for networks it creates
+        # from now on.
+        default-address-pools = [
+          { base = "172.16.0.0/12"; size = 24; }
+        ];
       };
     };
 
