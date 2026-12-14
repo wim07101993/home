@@ -305,7 +305,7 @@ variable "mindy_addr" {
 # --- outputs --------------------------------------------------------------
 
 output "score_frontend_config" {
-  description = "The FRONTEND_PROD_CONFIG variable of the score repository. `tofu output -raw score_frontend_config | gh variable set FRONTEND_PROD_CONFIG -R wim07101993/score`."
+  description = "The FRONTEND_PROD_CONFIG variable of the score repository, which ../github sets from it."
   sensitive   = true
   value       = module.score.frontend_config
 }

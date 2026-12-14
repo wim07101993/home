@@ -12,6 +12,8 @@
       <excludeFolder url="file://$MODULE_DIR$/tofu/environments/test-nextgen/.terraform" />
       <excludeFolder url="file://$MODULE_DIR$/tofu/servers/plop/test-environment/nextgen/.terraform" />
       <excludeFolder url="file://$MODULE_DIR$/tofu/environments/test-cardabase/.terraform" />
+      <excludeFolder url="file://$MODULE_DIR$/tofu/environments/github/.terraform" />
+      <excludeFolder url="file://$MODULE_DIR$/tofu/environments/google-play/.terraform" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

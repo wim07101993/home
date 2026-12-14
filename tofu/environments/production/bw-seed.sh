@@ -68,6 +68,8 @@ ITEMS=(
   "bumba postgres superuser|postgres||TF_VAR_bumba_pg_superuser_password||bumba's cluster; also /docker-volumes/db/db_password.txt there"
   "mailgun api key|||TF_VAR_mailgun_api_key||mints every SMTP credential"
   "plop banki kitchenowl token|||TF_VAR_banki_kitchenowl_token||KitchenOwl long-lived token banki imports with"
+  "google play tofu key|||GOOGLE_CREDENTIALS||JSON key of tofu-google-play, which ../github signs in to Google as; one line (jq -c)"
+  "github actions token|||GITHUB_TOKEN||may write the Actions secrets and variables of the repositories ../github writes to"
 
   # --- generated --------------------------------------------------------------
   "mindy postgres superuser|postgres|||:mindy_pg_superuser|mindy's cluster; its container re-applies it on every start"
@@ -264,7 +266,7 @@ this item's \"env\" field, not its name."
   elif [ -n "$env" ]; then
     notes="$desc
 
-Read by tofu/environments/production/env.sh as $env, which it finds through this item's \"env\"
+Read by tofu/environments/*/env.sh as $env, which it finds through this item's \"env\"
 field, not its name. The vault is the source of truth: change it here, then
 source env.sh again."
     fields="$(jq -nc --arg v "$env" '[{name: "env", value: $v, type: 0}]')"

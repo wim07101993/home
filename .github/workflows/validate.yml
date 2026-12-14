@@ -35,3 +35,5 @@ jobs:
       # out: it needs a local build of the zitadel provider.
       - run: tofu -chdir=environments/test-cardabase init -backend=false -input=false
       - run: tofu -chdir=environments/test-cardabase validate
+      - run: tofu -chdir=environments/github init -backend=false -input=false
+      - run: tofu -chdir=environments/github validate
