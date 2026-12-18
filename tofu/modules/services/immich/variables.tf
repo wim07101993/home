@@ -6,7 +6,7 @@ variable "host" {
 # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
 variable "image_tag" {
   type        = string
-  default     = "v3.4.2"
+  default     = "v3.4.3"
   description = "Server and machine-learning share a tag; they are released together."
 }
 
