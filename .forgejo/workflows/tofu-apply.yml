@@ -91,7 +91,7 @@ jobs:
 
       - uses: opentofu/setup-opentofu@v2
         with:
-          tofu_version: v1.13.11 # as in .github/workflows/validate.yml
+          tofu_version: v1.13.12 # as in .github/workflows/validate.yml
           tofu_wrapper: false
 
       - name: Plan and apply
