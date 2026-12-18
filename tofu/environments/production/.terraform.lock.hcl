@@ -64,6 +64,7 @@ provider "registry.opentofu.org/gmichels/adguard" {
     "zh:e0dc5ad75738a274e751e514e2a842ea16e1ce46995cdb35cfe1f95892c691c8",
     "zh:edf54cb192bc5d15f89c4a2a9e27f7daa7966768937c8d076bd65ff035edf094",
     "zh:ee373e9ff731734b9e5e85a9b37c44d6d0205343266a62670b14d97608a71131",
+    "zh:f809ab383cca0a5f83072981c64208cbd7fa67e986a86ee02dd2c82333221e32",
   ]
 }
 
