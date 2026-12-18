@@ -22,7 +22,7 @@ resource "random_password" "dashboard" {
 }
 
 resource "docker_image" "traefik" {
-  name         = "traefik:v3.8.2"
+  name         = "traefik:v3.8.3"
   keep_locally = true
 }
 
