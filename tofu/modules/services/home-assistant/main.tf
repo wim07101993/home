@@ -80,7 +80,7 @@ resource "docker_container" "this" {
 # --- matter server -------------------------------------------------------
 
 resource "docker_image" "matter" {
-  name         = "ghcr.io/matter-js/matterjs-server:1.6.1"
+  name         = "ghcr.io/matter-js/matterjs-server:1.6.2"
   keep_locally = true
 }
 
