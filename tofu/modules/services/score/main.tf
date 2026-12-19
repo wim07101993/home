@@ -44,7 +44,7 @@ locals {
 }
 
 resource "docker_image" "api" {
-  name         = "wim07101993/score:v0.11.1"
+  name         = "wim07101993/score:v0.11.2"
   keep_locally = true
 }
 
@@ -88,7 +88,7 @@ resource "docker_container" "api" {
 # --- the frontend -------------------------------------------------------
 
 resource "docker_image" "web" {
-  name         = "wim07101993/score-frontend:v0.11.1"
+  name         = "wim07101993/score-frontend:v0.11.2"
   keep_locally = true
 }
 

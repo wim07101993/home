@@ -78,8 +78,8 @@ resource "docker_container" "traefik" {
 locals {
   # What everything in ./plop.tf asks traefik for.
   apps = [
-    module.nextgen.traefik,
-    module.nextgen_login.traefik,
+    # module.nextgen.traefik,
+    # module.nextgen_login.traefik,
     module.gatus.traefik,
     module.donetick.traefik,
     module.score.traefik,
