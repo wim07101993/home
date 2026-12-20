@@ -91,6 +91,13 @@
     "d /docker-volumes/kitchen-owl 0755 root root -"
     "d /docker-volumes/kitchen-owl/data 0755 166536 166536 -"
     "Z /docker-volumes/kitchen-owl/data - 166536 166536 -"
+
+    # tofu's wishlist runs as 1000 in the remapped namespace: 166536 here.
+    "d /docker-volumes/wishlist 0755 root root -"
+    "d /docker-volumes/wishlist/data 0755 166536 166536 -"
+    "Z /docker-volumes/wishlist/data - 166536 166536 -"
+    "d /docker-volumes/wishlist/uploads 0755 166536 166536 -"
+    "Z /docker-volumes/wishlist/uploads - 166536 166536 -"
   ];
 
   system.stateVersion = "26.05";

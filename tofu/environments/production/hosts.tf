@@ -15,6 +15,7 @@ locals {
     score_api = "score-api.wvl.app"
     it_tools  = "it-tools.wvl.app"
     homepage  = "homepage.wvl.app"
+    wishlist  = "lijstjes.wvl.app"
 
     # The traefik dashboards.
     traefik_bumba = "wvl.app"

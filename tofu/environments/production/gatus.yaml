@@ -86,6 +86,17 @@ endpoints:
       - type: email
       - type: ntfy
 
+  - name: wishlist
+    group: apps
+    url: "https://lijstjes.wvl.app/manifest.webmanifest"
+    interval: 15m
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+    alerts:
+      - type: email
+      - type: ntfy
+
   - name: memo
     group: apps
     url: "https://memo.wvl.app/healthz"

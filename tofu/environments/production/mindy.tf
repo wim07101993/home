@@ -52,6 +52,7 @@ module "mindy_traefik" {
     module.memo.traefik,
     module.donetick.traefik,
     module.score.traefik,
+    module.wishlist.traefik,
   ]
 
   # Internal: plain HTTP on the private network, behind bumba's traefik, which
@@ -231,6 +232,23 @@ module "kitchen_owl" {
   depends_on = [module.mindy_postgres]
 }
 
+module "wishlist" {
+  source = "../../modules/services/wishlist"
+
+  providers = {
+    docker = docker.mindy
+  }
+
+  host = local.hosts.wishlist
+  oidc = {
+    issuer_url    = local.issuer
+    client_id     = zitadel_application_oidc.wishlist.client_id
+    client_secret = zitadel_application_oidc.wishlist.client_secret
+  }
+
+  data_path = "/docker-volumes/wishlist"
+}
+
 # immich's own cluster's superuser, on mindy:5434. Its container re-applies it
 # on every start. Imported on 2026-12-11 from what used to be an input,
 # TF_VAR_immich_pg_superuser_password, and kept: the import recorded that
@@ -278,6 +296,7 @@ module "backrest_mindy" {
     module.immich.backup,
     module.file_browser.backup,
     module.kitchen_owl.backup,
+    module.wishlist.backup,
   ]
 
   repository_password = random_password.backrest_repository.result

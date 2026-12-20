@@ -34,6 +34,8 @@
     - Tasks:
         href: 'https://tasks.wvl.app'
         icon: /icons/donetick.svg
+    - Wishlist:
+        href: 'https://lijstjes.wvl.app'
     - Score:
         href: 'https://score.wvl.app'
     - Partituren:

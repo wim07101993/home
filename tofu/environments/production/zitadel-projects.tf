@@ -203,6 +203,38 @@ resource "zitadel_application_oidc" "kitchen_owl" {
   auth_method_type = "OIDC_AUTH_METHOD_TYPE_BASIC"
 }
 
+# --- wishlist -----------------------------------------------------------------
+# Wishlist, at the wishlist host.
+
+resource "zitadel_project" "wishlist" {
+  name   = "wishlist"
+  org_id = zitadel_org.home.id
+
+  project_role_assertion = true
+  project_role_check     = true
+  has_project_check      = true
+}
+
+resource "zitadel_project_role" "wishlist_family" {
+  org_id       = zitadel_org.home.id
+  project_id   = zitadel_project.wishlist.id
+  role_key     = "family"
+  display_name = "family"
+  group        = "family"
+}
+
+resource "zitadel_application_oidc" "wishlist" {
+  org_id     = zitadel_org.home.id
+  project_id = zitadel_project.wishlist.id
+  name       = "wishlist"
+
+  redirect_uris    = ["https://${local.hosts.wishlist}/login"]
+  response_types   = ["OIDC_RESPONSE_TYPE_CODE"]
+  grant_types      = ["OIDC_GRANT_TYPE_AUTHORIZATION_CODE"]
+  app_type         = "OIDC_APP_TYPE_WEB"
+  auth_method_type = "OIDC_AUTH_METHOD_TYPE_BASIC"
+}
+
 # --- drive --------------------------------------------------------------------
 # File Browser Quantum, at the drive host.
 
@@ -365,6 +397,7 @@ output "zitadel_apps" {
     "memo/memo"                  = { kind = "oidc", client_id = zitadel_application_oidc.memo.client_id, client_secret = zitadel_application_oidc.memo.client_secret }
     "keuken/kitchen owl web-app" = { kind = "oidc", client_id = zitadel_application_oidc.kitchen_owl.client_id, client_secret = zitadel_application_oidc.kitchen_owl.client_secret }
     "drive/drive"                = { kind = "oidc", client_id = zitadel_application_oidc.drive.client_id, client_secret = zitadel_application_oidc.drive.client_secret }
+    "wishlist/wishlist"          = { kind = "oidc", client_id = zitadel_application_oidc.wishlist.client_id, client_secret = zitadel_application_oidc.wishlist.client_secret }
     "photos/immich"              = { kind = "oidc", client_id = zitadel_application_oidc.immich.client_id, client_secret = zitadel_application_oidc.immich.client_secret }
     "home/home assistant"        = { kind = "oidc", client_id = zitadel_application_oidc.home_assistant.client_id, client_secret = zitadel_application_oidc.home_assistant.client_secret }
     "docker/arcane"              = { kind = "oidc", client_id = zitadel_application_oidc.arcane.client_id, client_secret = zitadel_application_oidc.arcane.client_secret }
@@ -373,14 +406,15 @@ output "zitadel_apps" {
 
 output "zitadel_project_ids" {
   value = {
-    status = zitadel_project.status.id
-    tasks  = zitadel_project.tasks.id
-    Score  = zitadel_project.score.id
-    memo   = zitadel_project.memo.id
-    keuken = zitadel_project.keuken.id
-    drive  = zitadel_project.drive.id
-    photos = zitadel_project.photos.id
-    home   = zitadel_project.home.id
-    docker = zitadel_project.test_server.id
+    status   = zitadel_project.status.id
+    tasks    = zitadel_project.tasks.id
+    Score    = zitadel_project.score.id
+    memo     = zitadel_project.memo.id
+    keuken   = zitadel_project.keuken.id
+    drive    = zitadel_project.drive.id
+    wishlist = zitadel_project.wishlist.id
+    photos   = zitadel_project.photos.id
+    home     = zitadel_project.home.id
+    docker   = zitadel_project.test_server.id
   }
 }
