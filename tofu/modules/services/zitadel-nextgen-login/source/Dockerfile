@@ -1,7 +1,7 @@
 # The login app `zitadel setup --framework next` scaffolds, as a container.
 # Built by ../login.tf on plop's docker daemon.
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -20,7 +20,7 @@ ARG NEXT_PUBLIC_ZITADEL_PROJECT_ID
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-FROM node:22-alpine
+FROM node:26-alpine
 WORKDIR /app
 
 ENV NODE_ENV=production \
