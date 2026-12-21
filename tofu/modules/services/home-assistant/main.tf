@@ -40,7 +40,7 @@ resource "docker_container" "this" {
   ports {
     internal = 5683
     external = var.coiot_port
-    protocol  = "udp"
+    protocol = "udp"
   }
 
   volumes {
