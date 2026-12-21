@@ -1,5 +1,5 @@
 resource "docker_image" "this" {
-  name         = "databasus/databasus:v3.81.0"
+  name         = "databasus/databasus:v3.83.0"
   keep_locally = true
 }
 
