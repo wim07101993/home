@@ -1,15 +1,16 @@
 # matterjs-server publishes nothing.
 locals {
   plop_ports = {
-    home_assistant   = 8123
-    adguard_home     = 3000
-    adguard_home_dns = 53
-    smtp_relay       = 2525
-    backrest         = 9898
-    forgejo          = 3001
-    arcane           = 3552
-    postgres         = 5432
-    banki            = 8080
+    home_assistant            = 8123
+    home_assistant_coiot_port = 5683
+    adguard_home              = 3000
+    adguard_home_dns          = 53
+    smtp_relay                = 2525
+    backrest                  = 9898
+    forgejo                   = 3001
+    arcane                    = 3552
+    postgres                  = 5432
+    banki                     = 8080
     # The test environments in ../test-*, each a root of its own: reserved
     # here.
     test_nextgen_traefik   = 8443
@@ -50,7 +51,8 @@ module "home_assistant" {
   }
   tailscale_ip = var.plop_addr
 
-  host_port = local.plop_ports.home_assistant
+  host_port  = local.plop_ports.home_assistant
+  coiot_port = local.plop_ports.home_assistant_coiot_port
 }
 
 module "adguard_home" {

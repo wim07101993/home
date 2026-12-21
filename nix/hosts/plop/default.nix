@@ -19,7 +19,10 @@
   # mDNS, for the Matter server: it runs with host networking, so the answers
   # to its device discovery arrive through this firewall, sent to the multicast
   # address rather than as replies the firewall can match to a query.
-  networking.firewall.interfaces.eno1.allowedUDPPorts = [ 5353 ];
+  networking.firewall.interfaces.eno1.allowedUDPPorts = [
+    5353
+    5683 # home-assistant coiot
+  ];
 
   # The same server's websocket, for Home Assistant. Host networking makes it a
   # service on plop itself, so Home Assistant's container reaches it on INPUT.

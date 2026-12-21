@@ -35,3 +35,7 @@ variable "tailscale_ip" {
 variable "host_port" {
   type = number
 }
+
+variable "coiot_port" {
+  type = number
+}

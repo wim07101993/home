@@ -37,6 +37,12 @@ resource "docker_container" "this" {
     external = var.host_port
   }
 
+  ports {
+    internal = 5683
+    external = var.coiot_port
+    protocol  = "udp"
+  }
+
   volumes {
     host_path      = "/docker-volumes/homeassistant/config"
     container_path = "/config"
