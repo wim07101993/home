@@ -6,6 +6,9 @@
     - "Dashboard Icons":
         - abbr: DI
           href: https://dashboardicons.com/
+    - "Moonlander Layouts":
+        - abbr: ML
+          href: https://configure.zsa.io/moonlander/layouts/
 
 - Infrastructure:
     - "Hetzner":
