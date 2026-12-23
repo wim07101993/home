@@ -123,8 +123,6 @@ resource "zitadel_default_domain_policy" "default" {
 # user_login_must_be_domain, or destroying one of these, can rewrite the
 # username of every user in the org: turning it off for Home on 2026-12-23
 # renamed all 25 to <name>@home.auth.wvl.app.
-#
-# The import blocks adopt what was set in the console; they can go once applied.
 resource "zitadel_domain_policy" "zitadel" {
   org_id                                      = zitadel_org.zitadel.id
   user_login_must_be_domain                   = true
@@ -134,11 +132,6 @@ resource "zitadel_domain_policy" "zitadel" {
   lifecycle {
     prevent_destroy = true
   }
-}
-
-import {
-  to = zitadel_domain_policy.zitadel
-  id = zitadel_org.zitadel.id
 }
 
 resource "zitadel_domain_policy" "home" {
@@ -152,21 +145,11 @@ resource "zitadel_domain_policy" "home" {
   }
 }
 
-import {
-  to = zitadel_domain_policy.home
-  id = zitadel_org.home.id
-}
-
 resource "zitadel_domain_policy" "test_cardabase" {
   org_id                                      = zitadel_org.test_cardabase.id
   user_login_must_be_domain                   = true
   validate_org_domains                        = true
   smtp_sender_address_matches_instance_domain = false
-}
-
-import {
-  to = zitadel_domain_policy.test_cardabase
-  id = zitadel_org.test_cardabase.id
 }
 
 # No organisations made by strangers at /ui/login/register/org
@@ -175,11 +158,6 @@ resource "zitadel_instance_restrictions" "default" {
   disallow_public_org_registration = true
 
   depends_on = [module.zitadel_server]
-}
-
-import {
-  to = zitadel_instance_restrictions.default
-  id = "default"
 }
 
 # --- mail ------------------------------------------------------------------
