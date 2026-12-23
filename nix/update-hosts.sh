@@ -26,7 +26,7 @@ declare -A addr=(
 hosts=(bumba mindy samson plop)
 
 ssh_opts=(-o BatchMode=yes -o ConnectTimeout=10)
-declare -A status
+failed=()
 
 for host in "${hosts[@]}"; do
   echo "=== updating ${host}"
@@ -34,9 +34,21 @@ for host in "${hosts[@]}"; do
 set -u
 repo=~/source/github/wim07101993/home
 git -C "$repo" fetch --quiet origin "$1" && git -C "$repo" checkout --quiet "$1" || exit 1
-home-update
+# The unit, not the command: it survives losing this connection, which happens
+# when the switch restarts the Forgejo runner this script may run on.
+start=$(date +%s)
+sudo systemctl start home-update.service
+rc=$?
+sudo journalctl --no-pager -o cat -u home-update.service --since "@$start"
+exit $rc
 EOF
-  echo
   rc=$?
+  echo
   echo "=== updated ${host} (${rc})"
+  [ $rc -eq 0 ] || failed+=("$host")
 done
+
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "failed: ${failed[*]}" >&2
+  exit 1
+fi

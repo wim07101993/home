@@ -5,9 +5,12 @@ name: tofu-apply
 # Forgejo reads only .forgejo/workflows once it exists, so neither runs the
 # other's workflows.
 #
-# It applies the commit the four hosts run, not the mirror's newest, and runs
-# after their 04:45 home-update (nix/modules/auto-update.nix): a change's NixOS
-# half is then always in place before its tofu half.
+# It first updates the four hosts to main (nix/update-hosts.sh), then applies
+# the commit they run, not the mirror's newest: a change's NixOS half is then
+# always in place before its tofu half. It runs after their 04:45 home-update
+# (nix/modules/auto-update.nix), so that update is usually a no-op. If it does
+# change the runner on plop, the switch restarts it and ends this run without a
+# report; the switch itself finishes, and the next run applies.
 #
 # Plans it cannot apply safely unattended are refused, not applied; the run
 # fails and ntfy's alerts topic says why. Apply those by hand.
@@ -19,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       dryRun:
-        description: "Plan and check only, apply nothing"
+        description: "Plan and check only: update no hosts, apply nothing"
         type: boolean
         default: true
 
@@ -67,8 +70,21 @@ jobs:
           chmod +x "$dir/bin/ssh"
           echo "$dir/bin" >> "$GITHUB_PATH"
 
-      # A host whose home-update failed, or that runs a branch, stops the
-      # apply: its tofu half would land without its NixOS half.
+      - name: Update the hosts
+        env:
+          DRY_RUN: ${{ inputs.dryRun }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: not updating the hosts."
+            exit 0
+          fi
+          if ! nix/update-hosts.sh; then
+            echo "updating the hosts failed; see the log" | tee -a "$RUNNER_TEMP/refused"
+            exit 1
+          fi
+
+      # Hosts on different commits stop the apply: its tofu half could land
+      # without its NixOS half.
       - name: Check out the commit the hosts run
         run: |
           rev=""
