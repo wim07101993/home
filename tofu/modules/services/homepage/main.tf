@@ -1,5 +1,5 @@
 resource "docker_image" "this" {
-  name         = "ghcr.io/gethomepage/homepage:v2.10.0"
+  name         = "ghcr.io/gethomepage/homepage:v2.11.0"
   keep_locally = true
 }
 
