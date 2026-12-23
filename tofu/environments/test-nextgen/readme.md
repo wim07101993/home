@@ -27,6 +27,7 @@ And around them:
 | `providers.tf`       | the providers and the state backend                                                             |
 | `env.sh`             | sets what tofu needs here: the state's passphrase and backend, plop's and bumba's addresses     |
 | `bw-seed.sh`         | writes this environment's credentials into its own Bitwarden folder                             |
+| `power.sh`           | turns the environment on and off                                                                |
 | `variables.tf`       | the inputs: plop's and bumba's addresses, the image under test                                  |
 | `outputs.tf`         | the Console's URL and admin, the issuer and the clients                                         |
 
@@ -104,6 +105,15 @@ Then `tofu output console_url`, and sign in with `admin_email` and `tofu output 
 
 The postgres is published on plop's tailnet address, port 5433, for the `postgresql` provider that creates the apps'
 databases, and for `psql`, which writes memo's sign-in into its database: the machine running tofu needs it.
+
+### On and off
+
+```bash
+./power.sh off      # or on, or status
+```
+
+It stops or starts every container of this environment on plop, and keeps the data. While it is off, no
+`*.nextgen.test.wvl.app` name answers. An apply starts the containers again.
 
 ### Bitwarden
 
