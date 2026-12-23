@@ -101,6 +101,87 @@ output "test_cardabase_zitadel_key" {
   sensitive   = true
 }
 
+# --- instance settings -------------------------------------------------------
+
+# Without validate_org_domains, an org owner can add any domain unproven, which
+# renames the users of other orgs whose username ends in it
+# (GHSA-2xh6-jqcg-mh5j). An org with domain settings of its own ignores these.
+resource "zitadel_default_domain_policy" "default" {
+  validate_org_domains = true
+
+  # Login names without the org's domain behind them. FileBrowser and Home
+  # Assistant know their users by login name, so changing this breaks both.
+  user_login_must_be_domain = false
+
+  # Mail is sent from mail.wvl.app, which is not a domain of the instance.
+  smtp_sender_address_matches_instance_domain = false
+
+  depends_on = [module.zitadel_server]
+}
+
+# These three orgs have domain settings of their own. Changing
+# user_login_must_be_domain, or destroying one of these, can rewrite the
+# username of every user in the org: turning it off for Home on 2026-12-23
+# renamed all 25 to <name>@home.auth.wvl.app.
+#
+# The import blocks adopt what was set in the console; they can go once applied.
+resource "zitadel_domain_policy" "zitadel" {
+  org_id                                      = zitadel_org.zitadel.id
+  user_login_must_be_domain                   = true
+  validate_org_domains                        = true
+  smtp_sender_address_matches_instance_domain = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+import {
+  to = zitadel_domain_policy.zitadel
+  id = zitadel_org.zitadel.id
+}
+
+resource "zitadel_domain_policy" "home" {
+  org_id                                      = zitadel_org.home.id
+  user_login_must_be_domain                   = false
+  validate_org_domains                        = true
+  smtp_sender_address_matches_instance_domain = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+import {
+  to = zitadel_domain_policy.home
+  id = zitadel_org.home.id
+}
+
+resource "zitadel_domain_policy" "test_cardabase" {
+  org_id                                      = zitadel_org.test_cardabase.id
+  user_login_must_be_domain                   = true
+  validate_org_domains                        = true
+  smtp_sender_address_matches_instance_domain = false
+}
+
+import {
+  to = zitadel_domain_policy.test_cardabase
+  id = zitadel_org.test_cardabase.id
+}
+
+# No organisations made by strangers at /ui/login/register/org
+# (GHSA-mvhg-4765-h2p5).
+resource "zitadel_instance_restrictions" "default" {
+  disallow_public_org_registration = true
+
+  depends_on = [module.zitadel_server]
+}
+
+import {
+  to = zitadel_instance_restrictions.default
+  id = "default"
+}
+
 # --- mail ------------------------------------------------------------------
 
 resource "random_password" "zitadel_smtp" {
