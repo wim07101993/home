@@ -199,6 +199,7 @@ module "score" {
     web_client_id      = zitadel_application_oidc.score_web.client_id
     native_client_id   = zitadel_application_oidc.score_native.client_id
     api_client_id      = zitadel_application_api.score_api.client_id
+    project_id         = zitadel_project.score.id
   }
   api_client_secret = zitadel_application_api.score_api.client_secret
 

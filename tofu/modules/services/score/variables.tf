@@ -21,8 +21,9 @@ variable "oidc" {
     web_client_id      = string
     native_client_id   = string
     api_client_id      = string
+    project_id         = optional(string)
   })
-  description = "The issuer's endpoints, and the clients of the web app, the native apps and the API."
+  description = "The issuer's endpoints, the clients of the web app, the native apps and the API, and, when the issuer has one, the id of the project the roles are in."
 }
 
 variable "api_client_secret" {

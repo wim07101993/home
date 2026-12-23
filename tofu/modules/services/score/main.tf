@@ -11,9 +11,15 @@ locals {
       "sslmode=disable",
     ])
 
-    tokenIntrospectionUrl          = var.oidc.introspection_url
-    userInfoUrl                    = var.oidc.user_info_url
-    rolesKey                       = "urn:zitadel:iam:org:project:roles"
+    tokenIntrospectionUrl = var.oidc.introspection_url
+    userInfoUrl           = var.oidc.user_info_url
+    # Sign-ins through the apps carry the roles in the generic claim; a service
+    # user with a client-credentials token only in the one named after the
+    # project. The API reads a comma-separated list since v0.13.0 (score#86).
+    rolesKey = join(",", concat(
+      ["urn:zitadel:iam:org:project:roles"],
+      var.oidc.project_id == null ? [] : ["urn:zitadel:iam:org:project:${var.oidc.project_id}:roles"],
+    ))
     tokenIntrospectionClientId     = var.oidc.api_client_id
     tokenIntrospectionClientSecret = var.api_client_secret
   })
@@ -44,7 +50,7 @@ locals {
 }
 
 resource "docker_image" "api" {
-  name         = "wim07101993/score:v0.12.1"
+  name         = "wim07101993/score:v0.13.0"
   keep_locally = true
 }
 
@@ -88,7 +94,7 @@ resource "docker_container" "api" {
 # --- the frontend -------------------------------------------------------
 
 resource "docker_image" "web" {
-  name         = "wim07101993/score-frontend:v0.12.1"
+  name         = "wim07101993/score-frontend:v0.13.0"
   keep_locally = true
 }
 
