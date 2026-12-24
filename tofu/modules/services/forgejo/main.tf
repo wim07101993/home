@@ -10,7 +10,7 @@ resource "random_password" "admin" {
 }
 
 resource "docker_image" "this" {
-  name         = "codeberg.org/forgejo/forgejo:17.0.4-rootless"
+  name         = "codeberg.org/forgejo/forgejo:17.0.5-rootless"
   keep_locally = true
 }
 
