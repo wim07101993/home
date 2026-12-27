@@ -4,7 +4,7 @@ locals {
   plugins = {
     "navibeat-mixes" = {
       repo    = "nenadjokic/navibeat-mixes"
-      version = "v0.9.35"
+      version = "v0.9.36"
       sha256  = "aa2f185242dd9f3d29cef097aea5adce78c28858d03d36e7d346ef3b6af37666"
       # The build for navidrome 0.64+. From 0.9.20 to 0.9.34 it was
       # navibeat-mixes-navidrome-0.64.ndp; since 0.9.35 that name is the 0.63
