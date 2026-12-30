@@ -5,11 +5,11 @@ locals {
     "navibeat-mixes" = {
       repo    = "nenadjokic/navibeat-mixes"
       version = "v0.9.37"
-      sha256  = "aa2f185242dd9f3d29cef097aea5adce78c28858d03d36e7d346ef3b6af37666"
+      sha256  = "eef5b9df7211076c252de65513486ff6a7d1a6fa9e726dd9a5ba698a0e41a1d7"
       # The build for navidrome 0.64+. From 0.9.20 to 0.9.34 it was
       # navibeat-mixes-navidrome-0.64.ndp; since 0.9.35 that name is the 0.63
-      # build's. Renovate bumps the version only: check the asset names and
-      # repin.
+      # build's. Renovate bumps the version and runs repin-plugins.sh for the
+      # sha256, but does not notice a rename: check the asset names.
       asset = "navibeat-mixes.ndp"
     }
   }

@@ -39,4 +39,7 @@ jobs:
           RENOVATE_PLATFORM: github
           RENOVATE_TOKEN: ${{ steps.app-token.outputs.token }}
           RENOVATE_DRY_RUN: ${{ inputs.dryRun && 'full' || '' }}
+          # Regexes. Runs the script that repins the navidrome plugins, see
+          # postUpgradeTasks in renovate.json.
+          RENOVATE_ALLOWED_COMMANDS: '["^bash tofu/modules/services/navidrome/repin-plugins\\.sh$"]'
           LOG_LEVEL: ${{ inputs.logLevel || 'info' }}

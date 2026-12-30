@@ -48,6 +48,14 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["plexinc/pms-docker", "corentinth/it-tools"],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?-[0-9a-f]+$"
+    },
+    {
+      "description": "Navidrome plugins are pinned by sha256. The command must also be in RENOVATE_ALLOWED_COMMANDS in .github/workflows/renovate.yml.",
+      "matchFileNames": ["tofu/modules/services/navidrome/plugins.tf"],
+      "postUpgradeTasks": {
+        "commands": ["bash tofu/modules/services/navidrome/repin-plugins.sh"],
+        "fileFilters": ["tofu/modules/services/navidrome/plugins.tf"]
+      }
     }
   ],
 
@@ -62,7 +70,7 @@
       "versioningTemplate": "docker"
     },
     {
-      "description": "Navidrome plugins, downloaded from GitHub releases by tofu/modules/services/navidrome/plugins.tf. The sha256 beside the version cannot be bumped by renovate; the plan fails until it is updated.",
+      "description": "Navidrome plugins, downloaded from GitHub releases by tofu/modules/services/navidrome/plugins.tf. The sha256 beside the version is updated by repin-plugins.sh, see packageRules.",
       "customType": "regex",
       "managerFilePatterns": ["/^tofu/modules/services/navidrome/plugins\\.tf$/"],
       "matchStrings": [
