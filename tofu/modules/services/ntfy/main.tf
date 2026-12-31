@@ -1,5 +1,5 @@
 resource "docker_image" "this" {
-  name         = "binwiederhier/ntfy:v2.40.0"
+  name         = "binwiederhier/ntfy:v2.41.0"
   keep_locally = true
 }
 
