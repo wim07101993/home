@@ -1,5 +1,5 @@
 resource "docker_image" "this" {
-  name         = "donetick/donetick:v0.1.91"
+  name         = "donetick/donetick:v1.1.92"
   keep_locally = true
 }
 
